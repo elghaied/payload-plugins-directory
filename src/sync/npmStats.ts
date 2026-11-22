@@ -25,7 +25,7 @@ export type NpmStatsResult = {
 
 const BATCH = 10
 type StoredNpm = NonNullable<Plugin['npm']>
-const EMPTY_NPM: StoredNpm = { weeklyDownloads: null, monthlyDownloads: null, latestVersion: null, unpackedSize: null, lastPublish: null, dependencyCount: null }
+const EMPTY_NPM: StoredNpm = { weeklyDownloads: null, monthlyDownloads: null, latestVersion: null, unpackedSize: null, lastPublish: null, dependencyCount: null, prereleasePayloadRange: null }
 
 const key = (p: { packageName?: string | null }) => (p.packageName ?? '').toLowerCase()
 
@@ -38,6 +38,7 @@ function toStoredNpm(info: NpmPackageInfo): StoredNpm {
     unpackedSize: d.unpackedSize,
     lastPublish: d.lastPublish || null,
     dependencyCount: d.dependencyCount,
+    prereleasePayloadRange: d.prereleasePayloadRange,
   }
 }
 
@@ -48,6 +49,7 @@ function sameNpm(a: Plugin['npm'], b: StoredNpm): boolean {
     (a?.latestVersion ?? null) === (b.latestVersion ?? null) &&
     (a?.unpackedSize ?? null) === (b.unpackedSize ?? null) &&
     (a?.dependencyCount ?? null) === (b.dependencyCount ?? null) &&
+    (a?.prereleasePayloadRange ?? null) === (b.prereleasePayloadRange ?? null) &&
     ((a?.lastPublish ?? null) === (b.lastPublish ?? null) || sameInstant(a?.lastPublish, b.lastPublish))
   )
 }
@@ -184,7 +186,7 @@ export async function runNpmStats(payload: Payload, input: NpmStatsInput, ctx: S
         }
         const npm = fresh ?? p.npm
         const npmChanged = Boolean(fresh && !sameNpm(p.npm, fresh))
-        const payloadMajors = payloadMajorsFromRange(p.payloadVersionRange ?? null, npm?.latestVersion ?? null)
+        const payloadMajors = payloadMajorsFromRange(p.payloadVersionRange ?? null, npm?.latestVersion ?? null, npm?.prereleasePayloadRange)
         const healthScore = scoreFor(repo ?? {}, { isOfficial: p.isOfficial, npm, ignoreIssues: p.source === 'official' }, now)
         const majorsChanged = !sameSet(p.payloadMajors, payloadMajors)
         const healthChanged = healthScore !== p.healthScore

@@ -229,6 +229,11 @@ export default async function PluginDetailPage({
                 {plugin.payloadVersionRange}
               </Badge>
             )}
+            {plugin.npm?.prereleasePayloadRange && (
+              <Badge variant="outline" className="text-xs font-normal font-mono" title="Payload range of the newest prerelease on npm">
+                {plugin.npm.prereleasePayloadRange} · prerelease
+              </Badge>
+            )}
             {plugin.license && (
               <Badge variant="outline" className="text-xs font-normal">
                 <Scale className="h-3 w-3 mr-1" />

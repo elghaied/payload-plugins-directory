@@ -28,11 +28,14 @@ export function exactVersion(value: unknown): string | null {
 export function payloadMajorsFromRange(
   range: string | null,
   latestNpmVersion?: string | null,
+  /** `payload` range of a newer npm prerelease (`next` dist-tag): its majors count too. */
+  prereleaseRange?: string | null,
 ): PayloadMajor[] {
   if (!range) return ['unknown']
   const sources = range.startsWith('workspace:')
     ? [latestNpmVersion, exactVersion(range.slice('workspace:'.length))]
     : [range]
+  if (prereleaseRange && !prereleaseRange.startsWith('workspace:')) sources.push(prereleaseRange)
   const majors = new Set(sources.flatMap((s) => (s ? extractMajorVersions(s) : [])).filter((m) => KNOWN_MAJORS.has(m)))
   return majors.size ? ([...majors].sort((a, b) => a - b).map(String) as PayloadMajor[]) : ['unknown']
 }

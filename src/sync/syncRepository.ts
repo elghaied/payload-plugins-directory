@@ -291,7 +291,7 @@ export async function runSyncRepository(payload: Payload, input: SyncRepositoryI
         ...readmeRender,
         contentHash,
         payloadVersionRange: storedRange,
-        payloadMajors: payloadMajorsFromRange(storedRange, prev?.npm?.latestVersion ?? latestVersions.get(p.slug) ?? null),
+        payloadMajors: payloadMajorsFromRange(storedRange, prev?.npm?.latestVersion ?? latestVersions.get(p.slug) ?? null, prev?.npm?.prereleasePayloadRange),
         healthScore: scoreFor(repoData, { isOfficial: p.isOfficial, npm: prev?.npm, ignoreIssues: official }, now),
       }
       const aliasIds = aliasTagIds([...repoData.topics, ...p.keywords], aliasTags)

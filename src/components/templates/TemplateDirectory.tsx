@@ -16,9 +16,9 @@ import { TemplateCard } from "./TemplateCard";
 const ANY = "__any__";
 
 const SORT_LABELS: Record<TemplateSort, string> = {
-  default: "Default",
+  default: "Recently updated",
   stars: "Stars",
-  recent: "Recently updated",
+  official: "Official first",
   name: "Name",
 };
 

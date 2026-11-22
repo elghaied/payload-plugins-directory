@@ -17,7 +17,7 @@ describe('createNpmClient().getPackage', () => {
     expect(await createNpmClient({ fetch: f, now }).getPackage('payload-seo')).toEqual({
       data: {
         weeklyDownloads: 1234, monthlyDownloads: 5000, latestVersion: '2.1.0', unpackedSize: 30000,
-        lastPublish: '2026-10-01T00:00:00.000Z', dependencyCount: 2,
+        lastPublish: '2026-10-01T00:00:00.000Z', dependencyCount: 2, prereleasePayloadRange: null,
       },
       repositoryUrl: 'git+https://github.com/acme/seo.git',
     })
@@ -52,6 +52,25 @@ describe('createNpmClient().getPackage', () => {
   it('throws HttpError when the registry fails', async () => {
     const f = fakeFetch({ ...npmRoutes('down'), [`${REGISTRY}/down`]: { status: 503 } })
     await expect(createNpmClient({ fetch: f, now }).getPackage('down')).rejects.toBeInstanceOf(HttpError)
+  })
+
+  it('reads the payload range of the newest prerelease dist-tag published after latest', async () => {
+    const f = fakeFetch({
+      ...npmRoutes('reserve'),
+      [`${REGISTRY}/reserve`]: json({
+        name: 'reserve',
+        'dist-tags': { latest: '4.4.3', next: '5.0.0-next.0', beta: '2.0.0-beta.1' },
+        time: { '2.0.0-beta.1': '2025-01-01T00:00:00Z', '4.4.3': '2026-11-01T00:00:00Z', '5.0.0-next.0': '2026-11-17T00:00:00Z' },
+        versions: {
+          '2.0.0-beta.1': { peerDependencies: { payload: '^2.0.0' } },
+          '4.4.3': { peerDependencies: { payload: '^3.86.0' } },
+          '5.0.0-next.0': { peerDependencies: { payload: '^4.0.0-beta.9' } },
+        },
+      }),
+    })
+    expect((await createNpmClient({ fetch: f, now }).getPackage('reserve'))?.data.prereleasePayloadRange).toBe('^4.0.0-beta.9')
+    // A stale prerelease tag (published before latest) is ignored.
+    expect((await createNpmClient({ fetch: fakeFetch(npmRoutes('plain')), now }).getPackage('plain'))?.data.prereleasePayloadRange).toBeNull()
   })
 
   it('falls back to a string repository field on the package root', async () => {

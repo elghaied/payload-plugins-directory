@@ -59,5 +59,6 @@ export type PluginDetail = PluginSummary & {
     unpackedSize?: number | null
     lastPublish?: string | null
     dependencyCount?: number | null
+    prereleasePayloadRange?: string | null
   }
 }

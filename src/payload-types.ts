@@ -343,6 +343,10 @@ export interface Plugin {
     unpackedSize?: number | null;
     lastPublish?: string | null;
     dependencyCount?: number | null;
+    /**
+     * Payload range of a newer prerelease on npm (e.g. the `next` tag); its major is listed too.
+     */
+    prereleasePayloadRange?: string | null;
   };
   healthScore?: number | null;
   category?: (number | null) | Category;
@@ -1193,6 +1197,7 @@ export interface PluginsSelect<T extends boolean = true> {
         unpackedSize?: T;
         lastPublish?: T;
         dependencyCount?: T;
+        prereleasePayloadRange?: T;
       };
   healthScore?: T;
   category?: T;

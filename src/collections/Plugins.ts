@@ -114,6 +114,11 @@ export const Plugins: CollectionConfig = {
         { name: 'unpackedSize', type: 'number' },
         { name: 'lastPublish', type: 'date' },
         { name: 'dependencyCount', type: 'number' },
+        {
+          name: 'prereleasePayloadRange',
+          type: 'text',
+          admin: { readOnly: true, description: 'Payload range of a newer prerelease on npm (e.g. the `next` tag); its major is listed too.' },
+        },
       ],
     },
     { name: 'healthScore', type: 'number', min: 0, max: 100, index: true },

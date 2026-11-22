@@ -17,6 +17,8 @@ export interface NpmData {
   unpackedSize: number | null;
   lastPublish: string;
   dependencyCount: number;
+  /** `payload` range of a newer prerelease dist-tag (e.g. `next`), or null. */
+  prereleasePayloadRange: string | null;
 }
 
 

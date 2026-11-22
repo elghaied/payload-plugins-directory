@@ -4,7 +4,8 @@ import { STACKS, type StackValue } from './stack'
 import type { TemplateSummary } from './types'
 import type { PayloadMajor } from '@/lib/versions'
 
-export const TEMPLATE_SORTS = ['default', 'stars', 'recent', 'name'] as const
+/** `default` = most recently updated first; `official` = the official-first order the category pages use. */
+export const TEMPLATE_SORTS = ['default', 'stars', 'official', 'name'] as const
 export type TemplateSort = (typeof TEMPLATE_SORTS)[number]
 export type TemplateSource = 'official' | 'community'
 
@@ -33,9 +34,9 @@ export function compareTemplatesDefault(a: TemplateSummary, b: TemplateSummary):
 export function sortTemplates(list: readonly TemplateSummary[], sort: TemplateSort): TemplateSummary[] {
   const copy = [...list]
   if (sort === 'stars') return copy.sort((a, b) => (b.stars ?? -1) - (a.stars ?? -1) || byName(a, b))
-  if (sort === 'recent') return copy.sort((a, b) => b.lastUpdate.localeCompare(a.lastUpdate) || byName(a, b))
+  if (sort === 'official') return copy.sort(compareTemplatesDefault)
   if (sort === 'name') return copy.sort(byName)
-  return copy.sort(compareTemplatesDefault)
+  return copy.sort((a, b) => b.lastUpdate.localeCompare(a.lastUpdate) || byName(a, b))
 }
 
 export function filterTemplates(list: readonly TemplateSummary[], f: TemplateFilters, categoryOptions: readonly CategoryOption[]): TemplateSummary[] {

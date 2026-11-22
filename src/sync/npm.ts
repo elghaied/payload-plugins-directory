@@ -1,5 +1,6 @@
-import type { NpmData } from '@/types'
+import type { NpmData, PackageJson } from '@/types'
 import { HttpError, RateLimitError, rateLimitResetAt, type FetchFn } from './http'
+import { getPayloadVersion } from './packages'
 
 export const NPM_REGISTRY = 'https://registry.npmjs.org'
 export const NPM_DOWNLOADS = 'https://api.npmjs.org/downloads/point'
@@ -39,14 +40,34 @@ export interface NpmClient {
 }
 
 type RepositoryField = string | { url?: string } | undefined
+type RegistryVersion = Pick<PackageJson, 'dependencies' | 'devDependencies' | 'peerDependencies'> & {
+  dist?: { unpackedSize?: number }
+  repository?: RepositoryField
+}
 type RegistryDoc = {
-  'dist-tags'?: { latest?: string }
+  'dist-tags'?: Record<string, string>
   time?: Record<string, string>
   repository?: RepositoryField
-  versions?: Record<string, { dependencies?: Record<string, string>; dist?: { unpackedSize?: number }; repository?: RepositoryField }>
+  versions?: Record<string, RegistryVersion>
 }
 
 const repositoryUrl = (r: RepositoryField): string | null => (typeof r === 'string' ? r : r?.url) ?? null
+const MAX_RANGE_CHARS = 100
+
+/**
+ * The `payload` range of the newest prerelease channel (`next`, `beta`, ...): the dist-tag published most recently,
+ * and after `latest`. A plugin shipping a new Payload major there (v4 while it is in beta) supports it before `latest` does.
+ */
+function prereleasePayloadRange(meta: RegistryDoc, latest: string): string | null {
+  const time = (v: string) => Date.parse(meta.time?.[v] ?? '') || 0
+  let best: string | null = null
+  for (const [tag, v] of Object.entries(meta['dist-tags'] ?? {})) {
+    if (tag === 'latest' || typeof v !== 'string' || v === latest || time(v) <= time(latest)) continue
+    if (!best || time(v) > time(best)) best = v
+  }
+  const range = best ? getPayloadVersion(meta.versions?.[best] ?? {}) : null
+  return typeof range === 'string' && range.length <= MAX_RANGE_CHARS ? range : null
+}
 
 export function createNpmClient(opts: { fetch: FetchFn; now?: () => Date }): NpmClient {
   const now = opts.now ?? (() => new Date())
@@ -118,6 +139,7 @@ export function createNpmClient(opts: { fetch: FetchFn; now?: () => Date }): Npm
           unpackedSize: version?.dist?.unpackedSize ?? null,
           lastPublish: meta.time?.[latest] ?? '',
           dependencyCount: Object.keys(version?.dependencies ?? {}).length,
+          prereleasePayloadRange: prereleasePayloadRange(meta, latest),
         },
         repositoryUrl: repositoryUrl(version?.repository) ?? repositoryUrl(meta.repository),
       }

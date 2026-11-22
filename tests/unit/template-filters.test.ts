@@ -22,12 +22,12 @@ describe('compareTemplatesDefault', () => {
 })
 
 describe('sortTemplates', () => {
-  it('sorts by stars, recent and name without mutating', () => {
+  it('sorts by stars, official and name, recently updated by default, without mutating', () => {
     const list = [small, big, website]
     expect(sortTemplates(list, 'stars').map((x) => x.slug)).toEqual(['1-root', '2-root', 'website'])
-    expect(sortTemplates(list, 'recent').map((x) => x.slug)).toEqual(['2-root', '1-root', 'website'])
+    expect(sortTemplates(list, 'default').map((x) => x.slug)).toEqual(['2-root', '1-root', 'website'])
     expect(sortTemplates(list, 'name').map((x) => x.name)).toEqual(['Alpha', 'Big', 'website'])
-    expect(sortTemplates(list, 'default').map((x) => x.slug)).toEqual(['website', '1-root', '2-root'])
+    expect(sortTemplates(list, 'official').map((x) => x.slug)).toEqual(['website', '1-root', '2-root'])
     expect(list[0]).toBe(small)
   })
 })
@@ -65,6 +65,6 @@ describe('resolveTemplateParams', () => {
     })
   })
   it('accepts a plain search params object', () => {
-    expect(resolveTemplateParams({ stack: ['tanstack-start', 'x'], sort: 'recent' })).toEqual({ stack: 'tanstack-start', sort: 'recent' })
+    expect(resolveTemplateParams({ stack: ['tanstack-start', 'x'], sort: 'official' })).toEqual({ stack: 'tanstack-start', sort: 'official' })
   })
 })

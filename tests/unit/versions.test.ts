@@ -38,6 +38,11 @@ describe('payloadMajorsFromRange', () => {
   it('returns unknown for workspace ranges without npm data', () => {
     expect(payloadMajorsFromRange('workspace:*', null)).toEqual(['unknown'])
   })
+  it('counts the major of a newer npm prerelease range', () => {
+    expect(payloadMajorsFromRange('^3.86.0', '4.4.3', '^4.0.0-beta.9')).toEqual(['3', '4'])
+    expect(payloadMajorsFromRange('workspace:*', '3.92.0', '^4.0.0-beta.9')).toEqual(['3', '4'])
+    expect(payloadMajorsFromRange(null, null, '^4.0.0')).toEqual(['unknown'])
+  })
   it('ignores majors outside 1-4', () => {
     expect(payloadMajorsFromRange('^0.9.0')).toEqual(['unknown'])
   })
