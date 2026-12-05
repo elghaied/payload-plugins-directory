@@ -16,7 +16,7 @@ const WEEK = 7
 /** npm's range API serves at most 18 months per request. */
 export const MAX_BACKFILL_DAYS = 540
 const MAX_RATE_LIMIT_WAITS = 6
-/** npm often answers 429 with `retry-after: 1` and keeps refusing; back off at least 5s, 10s, 20s ... (capped at 2 min). */
+/** npm often answers 429 with `retry-after: 1` and keeps refusing: back off at least 5s, 10s, 20s ... */
 const MIN_BACKOFF_MS = 5_000
 
 /**
@@ -43,10 +43,27 @@ export function weeklyFromDaily(daily: DailyDownloads[], from: Day, to: Day): Po
   return out
 }
 
-/** `rows`: rows written. `failed`: package names npm did not answer for. */
+/** `rows`: rows written. `packages`: packages (or repositories) looked up. `failed`: the names that got no answer. */
 export type BackfillResult = { from: Day; to: Day; packages: number; rows: number; failed: string[] }
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+/** `fn`, waiting out up to 6 rate limits: until the limit resets, but at least 5s, 10s, 20s ... and at most `maxWaitMs`. */
+export async function retryRateLimited<T>(
+  fn: () => Promise<T>,
+  opts: { wait: (ms: number) => Promise<void>; maxWaitMs: number; onWait: (ms: number) => void },
+): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fn()
+    } catch (err) {
+      if (!(err instanceof RateLimitError) || attempt >= MAX_RATE_LIMIT_WAITS) throw err
+      const ms = Math.min(opts.maxWaitMs, Math.max(MIN_BACKOFF_MS * 2 ** attempt, err.resetAt.getTime() - Date.now()))
+      opts.onWait(ms)
+      await opts.wait(ms)
+    }
+  }
+}
 
 /**
  * Writes `plugin_snapshots.weekly_downloads` for the last `days` days (up to yesterday) from npm's daily history, for
@@ -81,21 +98,14 @@ export async function backfillDownloads(
   const db = payload.db.drizzle
   for (const [name, pluginIds] of byPackage) {
     let daily: DailyDownloads[] | null = null
-    for (let attempt = 0; ; attempt++) {
-      try {
-        daily = await npm.getDailyDownloads(name, addDays(from, -(SNAPSHOT_LAG_DAYS + WEEK - 1)), addDays(to, -SNAPSHOT_LAG_DAYS))
-        break
-      } catch (err) {
-        if (err instanceof RateLimitError && attempt < MAX_RATE_LIMIT_WAITS) {
-          const ms = Math.min(120_000, Math.max(MIN_BACKOFF_MS * 2 ** attempt, err.resetAt.getTime() - Date.now()))
-          payload.logger.info({ package: name, seconds: Math.round(ms / 1000) }, 'Download backfill: npm rate limit, waiting')
-          await wait(ms)
-          continue
-        }
-        payload.logger.warn({ err, package: name }, 'Download backfill: npm lookup failed')
-        result.failed.push(name)
-        break
-      }
+    try {
+      daily = await retryRateLimited(
+        () => npm.getDailyDownloads(name, addDays(from, -(SNAPSHOT_LAG_DAYS + WEEK - 1)), addDays(to, -SNAPSHOT_LAG_DAYS)),
+        { wait, maxWaitMs: 120_000, onWait: (ms) => payload.logger.info({ package: name, seconds: Math.round(ms / 1000) }, 'Download backfill: npm rate limit, waiting') },
+      )
+    } catch (err) {
+      payload.logger.warn({ err, package: name }, 'Download backfill: npm lookup failed')
+      result.failed.push(name)
     }
     const points = daily ? weeklyFromDaily(daily, from, to) : []
     const rows = pluginIds.flatMap((pluginId) => points.map((p) => ({ pluginId, date: p.date, weeklyDownloads: p.value })))

@@ -1,3 +1,4 @@
+import { addDays, utcDay, type Day } from '@/lib/trends/days'
 import { HttpError, RateLimitError, rateLimitResetAt, type FetchFn } from './http'
 
 export interface GitHubRepo {
@@ -54,6 +55,12 @@ export async function readTextLimited(res: Response, maxBytes: number): Promise<
   }
 }
 
+/**
+ * `count`: current stargazers. `added`: stars added per UTC day, newest first, back to at least `since` or to the
+ * repository's creation week (`reachedCreation`). Removed stars are in neither, so they always agree.
+ */
+export type StarHistory = { count: number; added: { day: Day; stars: number }[]; reachedCreation: boolean }
+
 export type GitHubQuota = { remaining: number; limit: number; resetAt: string }
 export type SearchResult = { repos: GitHubRepo[]; complete: boolean; totalCount: number }
 
@@ -74,6 +81,11 @@ export interface GitHubClient {
   getRawFile(fullName: string, ref: string, path: string, limit?: RawFileLimit): Promise<string | null>
   /** Committer date of the latest commit touching `path` on `ref`. null = 404 or no commit. */
   lastCommitDate(fullName: string, path: string, ref: string): Promise<string | null>
+  /**
+   * GitHub's privacy-safe star history (`/stargazers/history`, 30 weeks per page, newest first) plus the current count.
+   * The old stargazer list is admin-only since July 2026. null = 404.
+   */
+  getStarHistory(ref: { githubId?: number | null; fullName: string }, since: Day): Promise<StarHistory | null>
   /** Last core-API quota seen in response headers (shown by the job-health widget). */
   readonly quota: GitHubQuota | null
 }
@@ -129,6 +141,9 @@ function assertUrl(url: string, origin: string, prefix: string): string {
 }
 
 export const GITHUB_API = 'https://api.github.com'
+const STAR_HISTORY_PER_PAGE = 30
+/** The endpoint's own page cap: 100 pages x 30 weeks. */
+const STAR_HISTORY_MAX_PAGES = 100
 export const GITHUB_RAW = 'https://raw.githubusercontent.com'
 const SEARCH_CAP = 1000
 const PER_PAGE = 100
@@ -213,6 +228,32 @@ export function createGitHubClient(opts: { fetch: FetchFn; token?: string; now?:
         : assertUrl(`${GITHUB_API}/repos/${checkFullName(fullName)}`, GITHUB_API, '/repos/')
       const res = await request(url, apiHeaders)
       return res ? ((await res.json()) as GitHubRepo) : null
+    },
+
+    async getStarHistory({ githubId, fullName }, since) {
+      const base = githubId
+        ? `${GITHUB_API}/repositories/${Number(githubId)}`
+        : assertUrl(`${GITHUB_API}/repos/${checkFullName(fullName)}`, GITHUB_API, '/repos/')
+      const countRes = await request(`${base}/stargazers/count`, apiHeaders)
+      if (!countRes) return null
+      const count = ((await countRes.json()) as { count?: unknown } | null)?.count
+      if (typeof count !== 'number') throw new HttpError(countRes.status, `${base}/stargazers/count`)
+      const added: StarHistory['added'] = []
+      for (let page = 1; page <= STAR_HISTORY_MAX_PAGES; page++) {
+        const url = `${base}/stargazers/history?per_page=${STAR_HISTORY_PER_PAGE}&page=${page}`
+        const res = await request(url, apiHeaders)
+        if (!res) return null
+        const weeks: unknown = await res.json()
+        if (!Array.isArray(weeks)) throw new HttpError(res.status, url)
+        for (const w of weeks as { week?: unknown; days?: unknown }[]) {
+          if (typeof w?.week !== 'number' || !Array.isArray(w.days) || w.days.length !== 7) throw new HttpError(res.status, url)
+          const start = utcDay(new Date(w.week * 1000))
+          for (let i = 6; i >= 0; i--) added.push({ day: addDays(start, i), stars: Number(w.days[i]) || 0 })
+        }
+        if (weeks.length < STAR_HISTORY_PER_PAGE) return { count, added, reachedCreation: true }
+        if (added[added.length - 1].day <= since) break
+      }
+      return { count, added, reachedCreation: false }
     },
 
     async listDirectory(fullName, dir, ref) {

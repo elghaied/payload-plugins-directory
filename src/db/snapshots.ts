@@ -6,8 +6,9 @@ export const repositorySnapshots = pgTable(
     repositoryId: integer('repository_id').notNull(),
     date: date('date').notNull(),
     stars: integer('stars').notNull(),
-    forks: integer('forks').notNull(),
-    openIssues: integer('open_issues').notNull(),
+    // NULL on rows backfilled from GitHub's star history, which has no forks or issues.
+    forks: integer('forks'),
+    openIssues: integer('open_issues'),
   },
   (t) => [primaryKey({ columns: [t.repositoryId, t.date] })],
 )
