@@ -76,7 +76,7 @@ export default buildConfig({
   endpoints: [healthEndpoint, runJobEndpoint],
   plugins: [directorySearchPlugin(), ...directoryMcpPlugin()],
   jobs: jobsConfig,
-  cli: { commands: { seed: './cli/seed.js#seedCommand', worker: './cli/worker.js#workerCommand', 'seed-taxonomy': './cli/taxonomy.js#seedTaxonomyCommand', enrich: './cli/enrich.js#enrichCommand', 'reindex-search': './cli/reindexSearch.js#reindexSearchCommand', 'render-readmes': './cli/renderReadmes.js#renderReadmesCommand' } },
+  cli: { commands: { seed: './cli/seed.js#seedCommand', worker: './cli/worker.js#workerCommand', 'seed-taxonomy': './cli/taxonomy.js#seedTaxonomyCommand', enrich: './cli/enrich.js#enrichCommand', 'reindex-search': './cli/reindexSearch.js#reindexSearchCommand', 'render-readmes': './cli/renderReadmes.js#renderReadmesCommand', 'backfill-downloads': './cli/backfillDownloads.js#backfillDownloadsCommand' } },
   secret: process.env.PAYLOAD_SECRET || '',
   // Runtime value (SERVER_URL): Payload derives CSRF/CORS allowed origins from it.
   serverURL: getServerURL(),

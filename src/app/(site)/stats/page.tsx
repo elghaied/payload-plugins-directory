@@ -4,7 +4,7 @@ import { getDirectoryMeta, getPluginSummaries } from "@/lib/directory/queries";
 import { Metadata } from "next";
 import { TrendChart } from "@/components/trends/TrendChart";
 import { daysBetween, formatDay, utcToday } from "@/lib/trends/days";
-import { HISTORY_DAYS } from "@/lib/trends/growth";
+import { TrendRangePicker, TrendRangeProvider } from "@/components/trends/TrendRange";
 import { getEcosystemGrowth } from "@/lib/trends/queries";
 import type { EcosystemGrowth } from "@/lib/trends/types";
 
@@ -128,9 +128,13 @@ export default async function StatsPage() {
 
         {/* Ecosystem growth (snapshots) */}
         <section aria-labelledby="growth-heading" className="bg-card border rounded-lg p-4 sm:p-5 mb-8 sm:mb-10">
-          <h2 id="growth-heading" className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Ecosystem Growth (last {HISTORY_DAYS} days)
-          </h2>
+          <TrendRangeProvider asOf={growth?.lastSnapshotDay ?? null}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="growth-heading" className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              Ecosystem Growth
+            </h2>
+            {growth && <TrendRangePicker />}
+          </div>
           {growth ? (
             <div className="grid gap-6 md:grid-cols-2 mt-4">
               <TrendChart
@@ -156,6 +160,7 @@ export default async function StatsPage() {
           {staleGrowth && growth?.lastSnapshotDay && (
             <p className="mt-2 text-xs text-muted-foreground">Data as of {formatDay(growth.lastSnapshotDay, true)}</p>
           )}
+          </TrendRangeProvider>
         </section>
 
         <div className="grid gap-4 sm:gap-8 md:grid-cols-2 [&>section]:min-w-0">

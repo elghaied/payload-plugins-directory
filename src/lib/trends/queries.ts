@@ -6,7 +6,7 @@ import { pluginSnapshots, repositorySnapshots } from '@/db/snapshots'
 import { LIST_TAG, pluginTag, SNAPSHOT_TAGS } from '@/lib/cacheTags'
 import { addDays, asDay, utcToday, type Day } from './days'
 import {
-  BASELINE_TOLERANCE_DAYS, coverage, ecosystemSeries, groupSeries, growthOverWindow, HISTORY_DAYS, TREND_WINDOW_DAYS, type Point,
+  BASELINE_TOLERANCE_DAYS, coverage, ecosystemSeries, groupSeries, growthOverWindow, CHART_HISTORY_DAYS, HISTORY_DAYS, TREND_WINDOW_DAYS, type Point,
 } from './growth'
 import { newThisMonth, rankDownloadGrowth, rankStarGrowth, recentlyUpdated } from './rank'
 import { toListedRef } from './refs'
@@ -15,7 +15,7 @@ import type { EcosystemGrowth, ListedPluginRef, PluginTrends, TrendingData } fro
 // VISIBILITY RULE: every snapshot read below is restricted to IDs from getListedPluginRefs(), which reads
 // plugins through access control as an anonymous user. Snapshot rows have no FK, so rows of hidden,
 // trashed or hard-deleted plugins (and of repositories that back none) are excluded by construction.
-// SIZE RULE: every raw read is bounded by HISTORY_DAYS; the trending ranking only pulls the few days it compares.
+// SIZE RULE: every raw read is bounded by HISTORY_DAYS (trending) or CHART_HISTORY_DAYS (charts, ~one row per day); the trending ranking only pulls the few days it compares.
 
 const REVALIDATE = 3600
 const [TRENDING_TAG, STATS_TAG] = SNAPSHOT_TAGS
@@ -162,7 +162,7 @@ export async function getPluginTrends(slug: string): Promise<PluginTrends | null
   const pluginCount = refs.filter((r) => r.repository.id === ref.repository.id).length
   return unstable_cache(
     async (): Promise<PluginTrends> => {
-      const since = addDays(utcToday(), -HISTORY_DAYS)
+      const since = addDays(utcToday(), -CHART_HISTORY_DAYS)
       const [stars, downloads] = await Promise.all([starRows([ref.repository.id], since), downloadRows([ref.id], since)])
       const [starsOutdated, downloadsOutdated] = await Promise.all([
         stars.length === 0 ? hasStarSnapshots([ref.repository.id]) : false,
@@ -185,7 +185,7 @@ export const getEcosystemGrowth = unstable_cache(
     const refs = await getListedPluginRefs()
     const repoIds = unique(refs.map((r) => r.repository.id))
     const pluginIds = refs.map((r) => r.id)
-    const since = addDays(utcToday(), -HISTORY_DAYS)
+    const since = addDays(utcToday(), -CHART_HISTORY_DAYS)
     const d = await db()
     // Count the summed column, not `*`: ecosystemSeries needs the number of entities that actually reported.
     const [starTotals, downloadTotals] = await Promise.all([

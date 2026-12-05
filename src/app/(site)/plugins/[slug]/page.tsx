@@ -25,10 +25,10 @@ import { README_MARKDOWN_MAX } from "@/lib/directory/readmeLimits";
 import { getServerURL } from "@/lib/serverUrl";
 import { BadgeEmbed } from "@/components/BadgeEmbed";
 import { getPluginTrends } from "@/lib/trends/queries";
-import { HISTORY_DAYS } from "@/lib/trends/growth";
 import { daysBetween, formatDay, utcToday } from "@/lib/trends/days";
 import type { PluginTrends } from "@/lib/trends/types";
 import { TrendChart } from "@/components/trends/TrendChart";
+import { TrendRangePicker, TrendRangeProvider } from "@/components/trends/TrendRange";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PayloadIcon } from "@/components/PayloadIcon";
@@ -365,9 +365,13 @@ export default async function PluginDetailPage({
         {/* Trends */}
         {trends && (
           <section aria-labelledby="trends-heading" className="mb-8">
-            <h2 id="trends-heading" className="text-xs font-medium text-muted-foreground mb-3">
-              Trends (last {HISTORY_DAYS} days)
-            </h2>
+            <TrendRangeProvider asOf={lastSnapshotDay}>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 id="trends-heading" className="text-xs font-medium text-muted-foreground">
+                Trends
+              </h2>
+              <TrendRangePicker />
+            </div>
             <div className={`grid gap-4 ${plugin.npm ? "sm:grid-cols-2" : ""}`}>
               <Card>
                 <CardContent className="p-4">
@@ -404,6 +408,7 @@ export default async function PluginDetailPage({
             {staleTrends && lastSnapshotDay && (
               <p className="mt-2 text-xs text-muted-foreground">Data as of {formatDay(lastSnapshotDay, true)}</p>
             )}
+            </TrendRangeProvider>
           </section>
         )}
 

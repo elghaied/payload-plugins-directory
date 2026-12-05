@@ -2,9 +2,10 @@
 
 import { useId, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { buildChartModel, compactNumber, nearestIndex, signed, tickLabels } from '@/lib/trends/chartModel'
-import { formatDay } from '@/lib/trends/days'
+import { daysBetween, formatDay } from '@/lib/trends/days'
 import type { Point } from '@/lib/trends/growth'
 import { TrendEmpty } from './TrendEmpty'
+import { useTrendSince } from './TrendRange'
 
 export type TrendTone = 'stars' | 'downloads'
 
@@ -21,7 +22,11 @@ type Props = { title: string; metric: string; series: Point[]; tone: TrendTone; 
 export function TrendChart({ title, metric, series, tone, footnote, outdated }: Props) {
   const titleId = useId()
   const [active, setActive] = useState<number | null>(null)
-  const model = buildChartModel(series, metric, undefined, outdated)
+  const since = useTrendSince()
+  // Readiness ("trends appear after 7 days") is judged on the whole history; a range only narrows a chart that is ready.
+  const full = buildChartModel(series, metric, undefined, outdated)
+  const inRange = full.kind === 'ready' && since ? buildChartModel(series.filter((p) => p.date >= since), metric, 1) : full
+  const model = inRange.kind === 'insufficient' && full.kind === 'ready' ? { ...inRange, message: 'Not enough snapshots in this range.' } : inRange
 
   const caption = (
     <figcaption id={titleId} className="text-xs font-medium text-muted-foreground">
@@ -62,6 +67,7 @@ export function TrendChart({ title, metric, series, tone, footnote, outdated }: 
   }
 
   const axisLabels = tickLabels(ticks.map((t) => t.value))
+  const withYear = daysBetween(first.date, last.date) > 180
 
   return (
     <figure aria-labelledby={titleId}>
@@ -69,7 +75,7 @@ export function TrendChart({ title, metric, series, tone, footnote, outdated }: 
       <p className="mt-1 flex items-baseline gap-2">
         <span className="text-lg font-semibold tabular-nums">{compactNumber(last.value)}</span>
         <span className="text-xs text-muted-foreground">
-          {signed(model.delta)} since {formatDay(first.date)}
+          {signed(model.delta)} since {formatDay(first.date, withYear)}
         </span>
       </p>
       <div className="mt-3 flex gap-2">
@@ -139,8 +145,8 @@ export function TrendChart({ title, metric, series, tone, footnote, outdated }: 
         </div>
       </div>
       <div aria-hidden className="ml-12 mt-1 flex justify-between text-[10px] text-muted-foreground">
-        <span>{formatDay(first.date)}</span>
-        <span>{formatDay(last.date)}</span>
+        <span>{formatDay(first.date, withYear)}</span>
+        <span>{formatDay(last.date, withYear)}</span>
       </div>
       <details className="mt-2 text-xs">
         <summary className="cursor-pointer text-muted-foreground hover:text-foreground">Show data</summary>

@@ -10,8 +10,10 @@ export const TREND_WINDOW_DAYS = 7
 export const BASELINE_TOLERANCE_DAYS = 2
 /** A day is compared with the best `reporting` count of this many preceding days. */
 const RECENT_PEAK_DAYS = 7
-/** History shown in charts. */
+/** History the trending page looks at: older snapshots make its rankings "out of date". */
 export const HISTORY_DAYS = 90
+/** History loaded for charts (the range switch narrows it on the page); bounds every chart's snapshot read. */
+export const CHART_HISTORY_DAYS = 3 * 365
 
 const byDate = (a: { date: Day }, b: { date: Day }) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)
 

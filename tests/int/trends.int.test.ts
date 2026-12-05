@@ -6,6 +6,7 @@ import { clearSnapshots, daily, insertPluginSnapshots, insertRepoSnapshots } fro
 import { mapLegacy, type LegacyPluginsData } from '@/lib/seed/mapLegacy'
 import { seedDirectory } from '@/cli/seed'
 import { addDays, utcToday } from '@/lib/trends/days'
+import { CHART_HISTORY_DAYS } from '@/lib/trends/growth'
 
 const cacheKeys = vi.hoisted(() => [] as string[][])
 const cacheOptions = vi.hoisted(() => new Map<string, { tags?: string[]; revalidate?: number }>())
@@ -174,9 +175,17 @@ describe('trend queries', () => {
     expect((await getEcosystemGrowth()).lastSnapshotDay).toBe(lastDay)
   })
 
-  it('a stall longer than the chart window reads as out of date, not as not started', async () => {
+  it('a stall longer than the trending window: trending is out of date, charts still show the old history', async () => {
     await insertRepoSnapshots(payload, repoId['payloadcms/payload'], daily(addDays(today, -200), [45000, 45010]))
-    await insertPluginSnapshots(payload, pluginId['official-plugin-form-builder'], daily(addDays(today, -200), [50000, 50100]))
+    const { getTrendingData, getEcosystemGrowth } = await queries()
+    expect((await getTrendingData()).starsCoverage).toMatchObject({ daysCollected: 0, outdated: true })
+    expect((await getEcosystemGrowth()).stars).toHaveLength(2)
+  })
+
+  it('a stall longer than the chart window reads as out of date, not as not started', async () => {
+    const stalled = addDays(today, -(CHART_HISTORY_DAYS + 10))
+    await insertRepoSnapshots(payload, repoId['payloadcms/payload'], daily(stalled, [45000, 45010]))
+    await insertPluginSnapshots(payload, pluginId['official-plugin-form-builder'], daily(stalled, [50000, 50100]))
     const { getTrendingData, getEcosystemGrowth, getPluginTrends } = await queries()
     const data = await getTrendingData()
     expect(data.starsCoverage).toMatchObject({ daysCollected: 0, ready: false, outdated: true })

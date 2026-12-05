@@ -1,9 +1,13 @@
 import type { NpmData, PackageJson } from '@/types'
 import { HttpError, RateLimitError, rateLimitResetAt, type FetchFn } from './http'
 import { getPayloadVersion } from './packages'
+import { isDay } from '@/lib/trends/days'
 
 export const NPM_REGISTRY = 'https://registry.npmjs.org'
 export const NPM_DOWNLOADS = 'https://api.npmjs.org/downloads/point'
+export const NPM_DOWNLOADS_RANGE = 'https://api.npmjs.org/downloads/range'
+
+export type DailyDownloads = { day: string; downloads: number }
 
 /** Untrusted package name (it comes from other repos' package.json). */
 export class InvalidNpmPackageNameError extends Error {
@@ -37,6 +41,8 @@ export interface NpmClient {
   getPackage(name: string): Promise<NpmPackageInfo | null>
   /** Registry metadata only (no download-count requests). null = 404. `hasLatest` is false when there is no `latest` dist-tag. */
   getRepository(name: string): Promise<{ hasLatest: boolean; repositoryUrl: string | null } | null>
+  /** npm's daily download counts for `start`..`end` (UTC days, at most 18 months apart). null = 404. */
+  getDailyDownloads(name: string, start: string, end: string): Promise<DailyDownloads[] | null>
 }
 
 type RepositoryField = string | { url?: string } | undefined
@@ -107,6 +113,24 @@ export function createNpmClient(opts: { fetch: FetchFn; now?: () => Date }): Npm
   }
 
   return {
+    async getDailyDownloads(name, start, end) {
+      if (!isDay(start) || !isDay(end)) throw new Error(`Invalid download range ${start}:${end}`)
+      const url = buildUrl(NPM_DOWNLOADS_RANGE, `${start}:${end}/${encodeURIComponent(checkPackageName(name))}`)
+      const res = await get(url)
+      if (!res) return null
+      const text = await res.text()
+      let body: { downloads?: unknown }
+      try {
+        body = JSON.parse(text)
+      } catch {
+        throw new HttpError(res.status, url)
+      }
+      if (!Array.isArray(body?.downloads)) throw new HttpError(res.status, url)
+      return body.downloads.filter(
+        (d): d is DailyDownloads => typeof d?.day === 'string' && typeof d?.downloads === 'number' && Number.isFinite(d.downloads),
+      )
+    },
+
     async getRepository(name) {
       const url = buildUrl(NPM_REGISTRY, encodeURIComponent(checkPackageName(name)))
       const res = await get(url)

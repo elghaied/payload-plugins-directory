@@ -85,6 +85,6 @@ export type EcosystemGrowth = {
   downloads: Point[]
   /** Latest day present in either series; null when both are empty. */
   lastSnapshotDay: Day | null
-  /** Per series: rows exist for the listed set but none inside the chart window (a stall longer than 90 days). */
+  /** Per series: rows exist for the listed set but none inside the chart window (a stall longer than CHART_HISTORY_DAYS). */
   outdated: { stars: boolean; downloads: boolean }
 }

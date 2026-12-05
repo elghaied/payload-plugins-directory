@@ -121,7 +121,7 @@ describe('plugin detail page', () => {
     it('shows the insufficient-data state for both charts when npm data exists', async () => {
       state.trends = empty
       const html = await render({ packageName: 'payload-s3', npm })
-      expect(html).toContain('Trends (last 90 days)')
+      expect(html).toContain('>Trends<')
       expect(html).toContain('GitHub stars')
       expect(html).toContain('npm weekly downloads')
       expect(html).toContain('Daily snapshots have not started yet.')
