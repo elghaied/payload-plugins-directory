@@ -47,13 +47,14 @@ beforeEach(async () => {
 afterAll(async () => resetDatabase(payload))
 
 describe('backfillDownloads', () => {
-  it('fills missing days, keeps stored snapshots, skips packages without npm data and today', async () => {
+  it('writes npm history over past days, skips packages without npm data and today', async () => {
     const repo = await createRepo(payload, { fullName: 'acme/a' })
     const a = await createPlugin(payload, repo.id, { packageName: 'pkg-a', npm: npmData })
     const noNpm = await createPlugin(payload, repo.id, { packageName: 'pkg-b' })
     await payload.db.drizzle.insert(pluginSnapshots).values([
-      { pluginId: a.id, date: '2026-10-15', weeklyDownloads: 999 }, // a real snapshot: kept
+      { pluginId: a.id, date: '2026-10-15', weeklyDownloads: 999 }, // a stale stored value: npm's history wins
       { pluginId: a.id, date: '2026-10-16', weeklyDownloads: null }, // npm data was missing that day: filled
+      { pluginId: a.id, date: '2026-10-20', weeklyDownloads: 555 }, // today: the snapshot job's row, untouched
     ])
     const npm = fakeNpm()
 
@@ -63,16 +64,13 @@ describe('backfillDownloads', () => {
     expect(npm.calls).toEqual(['pkg-a 2026-10-01:2026-10-16'])
     // Day D = the 7 days ending D-3; the first full week of downloads (Oct 1..7) lands on Oct 10.
     expect(await rows(a.id)).toEqual(
-      Array.from({ length: 10 }, (_, i) => {
-        const date = addDays('2026-10-10', i)
-        return { date, value: date === '2026-10-15' ? 999 : 70 }
-      }),
+      [...Array.from({ length: 10 }, (_, i) => ({ date: addDays('2026-10-10', i), value: 70 })), { date: '2026-10-20', value: 555 }],
     )
     expect(await rows(noNpm.id)).toEqual([])
 
     // Re-running changes nothing.
     await backfillDownloads(payload, npm.client, { days: 10, now: NOW })
-    expect((await rows(a.id)).length).toBe(10)
+    expect((await rows(a.id)).length).toBe(11)
   })
 
   it('skips packages npm does not know and waits out a rate limit', async () => {
@@ -85,7 +83,7 @@ describe('backfillDownloads', () => {
     const r = await backfillDownloads(payload, npm.client, { days: 3, now: NOW, wait: async (ms) => void waits.push(ms) })
 
     expect(r.failed).toEqual([])
-    expect(waits).toHaveLength(1)
+    expect(waits).toEqual([5_000]) // npm said "retry now"; the first back-off is still 5 s
     expect((await rows(ok.id)).map((x) => x.value)).toEqual([70, 70, 70])
   })
 })

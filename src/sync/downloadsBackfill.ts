@@ -15,7 +15,9 @@ export const SNAPSHOT_LAG_DAYS = 3
 const WEEK = 7
 /** npm's range API serves at most 18 months per request. */
 export const MAX_BACKFILL_DAYS = 540
-const MAX_RATE_LIMIT_WAITS = 3
+const MAX_RATE_LIMIT_WAITS = 6
+/** npm often answers 429 with `retry-after: 1` and keeps refusing; back off at least 5s, 10s, 20s ... (capped at 2 min). */
+const MIN_BACKOFF_MS = 5_000
 
 /**
  * Snapshot-equivalent weekly values for each day in [from, to]. Days before the package's first download are left out
@@ -41,15 +43,16 @@ export function weeklyFromDaily(daily: DailyDownloads[], from: Day, to: Day): Po
   return out
 }
 
-/** `rows`: rows offered to the table (a row that already had a value keeps it). `failed`: package names npm did not answer for. */
+/** `rows`: rows written. `failed`: package names npm did not answer for. */
 export type BackfillResult = { from: Day; to: Day; packages: number; rows: number; failed: string[] }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /**
- * Fills `plugin_snapshots.weekly_downloads` for the last `days` days from npm's daily history, for every plugin whose
- * package the directory currently trusts (npm data stored). Never overwrites a stored value; today is left to the
- * snapshot job. Safe to re-run.
+ * Writes `plugin_snapshots.weekly_downloads` for the last `days` days (up to yesterday) from npm's daily history, for
+ * every plugin whose package the directory currently trusts (npm data stored). npm's history replaces stored values:
+ * it equals them on almost every day, and fixes the days where the npm-stats job had not refreshed yet (2026-10-22..28
+ * held pre-jump counts). Today is left to the snapshot job. Safe to re-run.
  */
 export async function backfillDownloads(
   payload: Payload,
@@ -84,7 +87,7 @@ export async function backfillDownloads(
         break
       } catch (err) {
         if (err instanceof RateLimitError && attempt < MAX_RATE_LIMIT_WAITS) {
-          const ms = Math.min(120_000, Math.max(1000, err.resetAt.getTime() - Date.now()))
+          const ms = Math.min(120_000, Math.max(MIN_BACKOFF_MS * 2 ** attempt, err.resetAt.getTime() - Date.now()))
           payload.logger.info({ package: name, seconds: Math.round(ms / 1000) }, 'Download backfill: npm rate limit, waiting')
           await wait(ms)
           continue
@@ -99,8 +102,7 @@ export async function backfillDownloads(
     if (rows.length === 0) continue
     await db.insert(pluginSnapshots).values(rows).onConflictDoUpdate({
       target: [pluginSnapshots.pluginId, pluginSnapshots.date],
-      // A stored value (a real snapshot) always wins; only a missing or NULL one is filled.
-      set: { weeklyDownloads: sql`coalesce(plugin_snapshots.weekly_downloads, excluded.weekly_downloads)` },
+      set: { weeklyDownloads: sql`excluded.weekly_downloads` },
     })
     result.rows += rows.length
   }

@@ -8,7 +8,7 @@ import { queueRevalidate } from '@/sync/taskKit'
 
 export const backfillDownloadsCommand = defineCLICommand({
   description:
-    "Fill past npm weekly-download snapshots from npm's daily history (default 365 days, max 540). Stored snapshots are never overwritten; safe to re-run.",
+    "Fill past npm weekly-download snapshots from npm's daily history (default 365 days, max 540). npm's history replaces stored values for past days (today is the snapshot job's); safe to re-run.",
   input: strictObject({ days: z._default(z.string(), '365') }),
   handler: async ({ args, getPayload }) => {
     const days = Number(args.days)
