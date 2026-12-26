@@ -30,6 +30,7 @@ import * as migration_20261205_153304_snapshot_forks_nullable from './20261205_1
 import * as migration_20261226_073532_npm_first_publish from './20261226_073532_npm_first_publish';
 import * as migration_20261226_081045_row_ids from './20261226_081045_row_ids';
 import * as migration_20261226_081048_payload_beta15 from './20261226_081048_payload_beta15';
+import * as migration_20261226_105656_npm_verified_name from './20261226_105656_npm_verified_name';
 
 export const migrations = [
   {
@@ -190,6 +191,11 @@ export const migrations = [
   {
     up: migration_20261226_081048_payload_beta15.up,
     down: migration_20261226_081048_payload_beta15.down,
-    name: '20261226_081048_payload_beta15'
+    name: '20261226_081048_payload_beta15',
+  },
+  {
+    up: migration_20261226_105656_npm_verified_name.up,
+    down: migration_20261226_105656_npm_verified_name.down,
+    name: '20261226_105656_npm_verified_name'
   },
 ];

@@ -42,6 +42,14 @@ function aiOverviewOf(doc: Plugin): PluginDetail['ai'] {
   return { summary, features, useCases, generated }
 }
 
+/**
+ * The name comes from someone else's package.json and is offered as a command to copy, so it must be a real npm name
+ * that npm links to this repository. Compared by name: after a rename the old confirmation does not count.
+ */
+export function verifiedPackage(doc: Pick<Plugin, 'packageName' | 'npm'>): string | undefined {
+  return isValidPackageName(doc.packageName) && doc.npm?.verifiedName === doc.packageName ? doc.packageName : undefined
+}
+
 export function toSummary(doc: Plugin): PluginSummary {
   const repo = repoOf(doc)
   const category = categoryOf(doc)
@@ -50,8 +58,8 @@ export function toSummary(doc: Plugin): PluginSummary {
   return {
     slug: doc.slug,
     name: doc.name,
-    // The name comes from someone else's package.json and is shown as a command to copy: only real npm names pass.
-    packageName: isValidPackageName(doc.packageName) ? doc.packageName : undefined,
+    packageName: doc.packageName ?? undefined,
+    npmPackage: verifiedPackage(doc),
     description: pluginTagline(doc),
     owner: repo.owner,
     ownerAvatar: repo.ownerAvatar ?? '',

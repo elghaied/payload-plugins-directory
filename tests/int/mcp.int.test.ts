@@ -25,7 +25,7 @@ beforeAll(async () => {
   const maintainer = await payload.create({ collection: 'maintainers', overrideAccess: true, data: { githubId: 777, login: 'mcp-maintainer' } })
   maintainerId = maintainer.id
   await createPlugin(payload, repo, { slug: 'listed-auth', name: 'Listed Auth', category: auth.id, readme: `# Listed Auth\n${INJECTION}`, payloadMajors: ['3'], description: 'No description available' })
-  await createPlugin(payload, repo, { slug: 'listed-seo', name: 'Listed SEO', payloadMajors: ['4'], packageName: '@acme/payload-seo' })
+  await createPlugin(payload, repo, { slug: 'listed-seo', name: 'Listed SEO', payloadMajors: ['4'], packageName: '@acme/payload-seo', npm: { verifiedName: '@acme/payload-seo' } })
   await createPlugin(payload, repo, { slug: 'listed-oauth', name: 'Listed OAuth', category: oauth.id, payloadMajors: ['3'] })
   await createPlugin(payload, repo, { slug: 'hidden-auth', name: 'Hidden Auth', category: auth.id, visibility: 'hidden', maintainers: [maintainerId] })
   const trashed = await createPlugin(payload, repo, { slug: 'trashed-auth', name: 'Trashed Auth', category: auth.id })

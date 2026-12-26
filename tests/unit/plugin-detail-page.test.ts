@@ -118,11 +118,11 @@ describe('plugin detail page', () => {
       expect(html).not.toContain('sm:grid-cols-2')
     })
 
-    it('offers the install command only for a package npm confirms', async () => {
-      const unconfirmed = await render({ packageName: 'unpublished-pkg', npm: undefined })
+    it('offers the install command only for a package npm links to the repository', async () => {
+      const unconfirmed = await render({ packageName: 'payload-s3', npm })
       expect(unconfirmed).not.toContain('npm i ')
-      expect(unconfirmed).toContain('could not confirm an npm package')
-      expect(await render({ packageName: 'payload-s3', npm })).toContain('npm i payload-s3')
+      expect(unconfirmed).toContain('npm does not link a package to this repository')
+      expect(await render({ packageName: 'payload-s3', npmPackage: 'payload-s3', npm })).toContain('npm i payload-s3')
     })
 
     it('shows the insufficient-data state for both charts when npm data exists', async () => {

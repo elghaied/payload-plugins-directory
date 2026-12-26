@@ -4,6 +4,8 @@ export type PluginSummary = {
   slug: string
   name: string
   packageName?: string
+  /** The package to install: set only when npm links this exact name to the plugin's repository. */
+  npmPackage?: string
   /** Display tagline: customTagline → ai.tagline → author description (spec §3.1). */
   description: string
   owner: string

@@ -90,8 +90,7 @@ export function PluginRow({ plugin, onOwnerClick, compareMode, isSelected, onTog
             <span aria-hidden className={cn("h-2 w-2 rounded-full", health.color)} />
             {health.label}
           </span>
-          {/* latestVersion is only stored when npm confirms the package belongs to this repository. */}
-          {plugin.packageName && plugin.latestVersion && <CopyInstall packageName={plugin.packageName} />}
+          {plugin.npmPackage && <CopyInstall packageName={plugin.npmPackage} />}
         </div>
       </div>
       <dl className="col-start-2 mt-2 flex flex-wrap gap-x-3 gap-y-1 md:col-start-3 md:mt-0 md:grid md:grid-cols-[4.25rem_3rem_minmax(0,1fr)] md:gap-x-3">

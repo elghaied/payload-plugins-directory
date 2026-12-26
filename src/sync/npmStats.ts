@@ -25,16 +25,17 @@ export type NpmStatsResult = {
 
 const BATCH = 10
 type StoredNpm = NonNullable<Plugin['npm']>
-const EMPTY_NPM: StoredNpm = { weeklyDownloads: null, monthlyDownloads: null, latestVersion: null, unpackedSize: null, lastPublish: null, firstPublish: null, dependencyCount: null, prereleasePayloadRange: null }
+const EMPTY_NPM: StoredNpm = { weeklyDownloads: null, monthlyDownloads: null, latestVersion: null, verifiedName: null, unpackedSize: null, lastPublish: null, firstPublish: null, dependencyCount: null, prereleasePayloadRange: null }
 
 const key = (p: { packageName?: string | null }) => (p.packageName ?? '').toLowerCase()
 
-function toStoredNpm(info: NpmPackageInfo): StoredNpm {
+function toStoredNpm(info: NpmPackageInfo, verifiedName: string | null): StoredNpm {
   const d = info.data
   return {
     weeklyDownloads: d.weeklyDownloads,
     monthlyDownloads: d.monthlyDownloads,
     latestVersion: d.latestVersion,
+    verifiedName,
     unpackedSize: d.unpackedSize,
     lastPublish: d.lastPublish || null,
     firstPublish: d.firstPublish,
@@ -48,6 +49,7 @@ function sameNpm(a: Plugin['npm'], b: StoredNpm): boolean {
     (a?.weeklyDownloads ?? null) === (b.weeklyDownloads ?? null) &&
     (a?.monthlyDownloads ?? null) === (b.monthlyDownloads ?? null) &&
     (a?.latestVersion ?? null) === (b.latestVersion ?? null) &&
+    (a?.verifiedName ?? null) === (b.verifiedName ?? null) &&
     (a?.unpackedSize ?? null) === (b.unpackedSize ?? null) &&
     (a?.dependencyCount ?? null) === (b.dependencyCount ?? null) &&
     (a?.prereleasePayloadRange ?? null) === (b.prereleasePayloadRange ?? null) &&
@@ -180,11 +182,15 @@ export async function runNpmStats(payload: Payload, input: NpmStatsInput, ctx: S
             ? registryRepo !== null &&
               (registryRepo === repo?.fullName.toLowerCase() || (repo?.githubId != null && registryId === repo.githubId))
             : (shared.get(name) ?? 0) <= 1
-          if (owns) fresh = toStoredNpm(info)
+          // Numbers may rest on the legacy rule above; an install command needs npm to name this repository.
+          if (owns) fresh = toStoredNpm(info, declared ? (p.packageName ?? null) : null)
           else {
             fresh = { ...EMPTY_NPM } // an impostor must not keep numbers it was given earlier
             result.mismatched.push(p.slug)
           }
+        } else if (p.npm?.verifiedName) {
+          // Gone from npm: the numbers stay, but anyone may now take the name.
+          fresh = { ...EMPTY_NPM, ...p.npm, verifiedName: null }
         }
         const npm = fresh ?? p.npm
         const npmChanged = Boolean(fresh && !sameNpm(p.npm, fresh))

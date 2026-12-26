@@ -137,9 +137,6 @@ export default async function PluginDetailPage({
     ...(plugin.npm?.unpackedSize != null ? { fileSize: formatSize(plugin.npm.unpackedSize) } : {}),
   };
 
-  // latestVersion is only stored when npm confirms the package belongs to this repository.
-  const npmPackage = plugin.npm?.latestVersion ? plugin.packageName : undefined;
-
   const healthScore = plugin.healthScore ?? 0;
   const health = plugin.isArchived
     ? { color: "bg-red-500", label: "Archived" }
@@ -188,20 +185,20 @@ export default async function PluginDetailPage({
       <div className="grid gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1fr)_21rem]">
         {/* What to do with it, and the facts: first on phones, beside the text on wide screens */}
         <aside aria-label="Plugin details" className="min-w-0 lg:order-2">
-          {npmPackage ? (
+          {plugin.npmPackage ? (
             <div className="mb-3 rounded-lg bg-brand p-4 text-ink [&_*]:text-ink [&_button:hover]:bg-ink/10 [&_code]:bg-ink/10 [&_code]:text-sm">
-              <CopySnippet label="Install" value={`npm i ${npmPackage}`} />
+              <CopySnippet label="Install" value={`npm i ${plugin.npmPackage}`} />
             </div>
           ) : (
-            <p className="mb-4 text-sm text-muted-foreground">We could not confirm an npm package for this plugin. Its README says how to install it.</p>
+            <p className="mb-4 text-sm text-muted-foreground">npm does not link a package to this repository, so check the README for how to install it. Is it yours? Add a <code>repository</code> field to its package.json.</p>
           )}
           <div className="mb-8 flex gap-2">
             <a href={plugin.url} target="_blank" rel="noopener noreferrer" className={`${SIDE_LINK} flex-1 bg-primary text-primary-foreground hover:bg-primary/85`}>
               GitHub
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>
-            {npmPackage && (
-              <a href={`https://www.npmjs.com/package/${npmPackage}`} target="_blank" rel="noopener noreferrer" className={`${SIDE_LINK} flex-1 border border-foreground/25 hover:border-foreground`}>
+            {plugin.npmPackage && (
+              <a href={`https://www.npmjs.com/package/${plugin.npmPackage}`} target="_blank" rel="noopener noreferrer" className={`${SIDE_LINK} flex-1 border border-foreground/25 hover:border-foreground`}>
                 npm
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>

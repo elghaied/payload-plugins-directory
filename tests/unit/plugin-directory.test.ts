@@ -56,10 +56,10 @@ describe('PluginDirectory', () => {
   it('falls back to the default order for an unknown sort value', () => {
     expect(render('sort=nope')).toContain('Recently updated')
   })
-  it('offers the install command only for a package npm confirms', () => {
+  it('offers the install command only for a package npm links to the repository', () => {
     const one = (over: Partial<PluginSummary>) => renderToStaticMarkup(createElement(PluginDirectory, { plugins: [plugin(1, over)], metadata: { lastUpdated: '', totalCount: 1 }, categories: [], tags: [] }))
-    expect(one({ packageName: 'payload-s3' })).not.toContain('npm i ')
-    expect(one({ packageName: 'payload-s3', latestVersion: '1.0.0' })).toContain('npm i payload-s3')
+    expect(one({ packageName: 'payload-s3', latestVersion: '1.0.0' })).not.toContain('npm i ')
+    expect(one({ npmPackage: 'payload-s3' })).toContain('npm i payload-s3')
   })
   it('explains an empty result', () => {
     expect(render('q=zzzz')).toContain('No plugins found')

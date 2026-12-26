@@ -1,6 +1,6 @@
 import type { Category, Plugin, Repository, Template } from '@/payload-types'
 import { clampChars } from '@/sync/limits'
-import { isValidPackageName } from '@/sync/packages'
+import { verifiedPackage } from '@/lib/directory/mappers'
 import { authorDescriptionOf, pluginTagline } from '@/lib/directory/tagline'
 import { canonicalVideoUrl, getStartedFor, parseDemoUrl, parseVideoUrl, shownVersionRange, websiteFallback } from '@/lib/templates/links'
 import { templateTagline } from '@/lib/templates/mappers'
@@ -72,15 +72,17 @@ const categoryRef = (v: unknown): McpCategoryRef | null => {
 // Explicit allowlists: a field reaches an agent only if it is named here.
 export function toMcpPluginSummary(doc: Plugin, siteURL: string): McpPluginSummary {
   const repo = obj<Repository>(doc.repository)
+  const npmPackage = verifiedPackage(doc) ?? null
   return {
     slug: doc.slug,
     name: doc.name,
     // The sync placeholder is not the author's words; it never becomes a tagline.
     tagline: pluginTagline({ customTagline: doc.customTagline, ai: doc.ai, description: authorDescriptionOf(doc.description) }),
-    packageName: isValidPackageName(doc.packageName) ? doc.packageName : null,
+    // Agents install what they are given: same rule as the website.
+    packageName: npmPackage,
     directoryUrl: `${siteURL}/plugins/${doc.slug}`,
     repositoryUrl: repo?.url ?? null,
-    npmUrl: isValidPackageName(doc.packageName) ? `https://www.npmjs.com/package/${doc.packageName}` : null,
+    npmUrl: npmPackage ? `https://www.npmjs.com/package/${npmPackage}` : null,
     payloadMajors: doc.payloadMajors?.length ? [...doc.payloadMajors] : ['unknown'],
     category: categoryRef(doc.category),
     tags: (doc._h_tags ?? []).map(taxon).filter((t): t is McpTaxon => t !== null),

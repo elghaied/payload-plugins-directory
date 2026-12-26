@@ -111,6 +111,11 @@ export const Plugins: CollectionConfig = {
         { name: 'weeklyDownloads', type: 'number' },
         { name: 'monthlyDownloads', type: 'number' },
         { name: 'latestVersion', type: 'text' },
+        {
+          name: 'verifiedName',
+          type: 'text',
+          admin: { readOnly: true, description: 'The package name npm links to this repository (written by sync). The install command is shown only for this exact name.' },
+        },
         { name: 'unpackedSize', type: 'number' },
         { name: 'lastPublish', type: 'date' },
         { name: 'firstPublish', type: 'date', admin: { readOnly: true, description: 'When the package first appeared on npm (written by sync).' } },

@@ -428,6 +428,10 @@ export interface Plugin {
     weeklyDownloads?: number | null;
     monthlyDownloads?: number | null;
     latestVersion?: string | null;
+    /**
+     * The package name npm links to this repository (written by sync). The install command is shown only for this exact name.
+     */
+    verifiedName?: string | null;
     unpackedSize?: number | null;
     lastPublish?: string | null;
     /**
@@ -1314,6 +1318,7 @@ export interface PluginsSelect<T extends boolean = true> {
         weeklyDownloads?: T;
         monthlyDownloads?: T;
         latestVersion?: T;
+        verifiedName?: T;
         unpackedSize?: T;
         lastPublish?: T;
         firstPublish?: T;

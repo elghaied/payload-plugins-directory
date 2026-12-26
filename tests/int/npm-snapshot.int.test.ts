@@ -219,7 +219,16 @@ describe('runNpmStats', () => {
     await fixture()
     const r = await runNpmStats(payload, { slugs: ['s1'] }, ctx(npmRoutes('payload-seo')))
     expect(r.mismatched).toEqual([])
-    expect((await bySlug('s1')).npm?.weeklyDownloads).toBe(500)
+    // The numbers are accepted, the install command is not: npm never named this repository.
+    expect((await bySlug('s1')).npm).toMatchObject({ weeklyDownloads: 500, verifiedName: null })
+  })
+
+  it('confirms the package name npm links to the repository, and withdraws it when the package is gone', async () => {
+    await fixture()
+    await runNpmStats(payload, { slugs: ['s1'] }, ctx(npmRoutes('payload-seo', { weekly: 500, repositoryUrl: 'https://github.com/acme/seo' })))
+    expect((await bySlug('s1')).npm).toMatchObject({ weeklyDownloads: 500, verifiedName: 'payload-seo' })
+    await runNpmStats(payload, { slugs: ['s1'] }, ctx({ ...npmRoutes('payload-seo'), [`${REGISTRY}/payload-seo`]: { status: 404 } }))
+    expect((await bySlug('s1')).npm).toMatchObject({ weeklyDownloads: 500, verifiedName: null })
   })
 
   it('turns a rate limit into a re-queue of the slugs not yet fetched', async () => {
