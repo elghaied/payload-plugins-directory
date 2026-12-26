@@ -557,13 +557,16 @@ export const PluginDirectory: React.FC<PluginDirectoryProps> = ({
     scrollMargin,
   });
 
-  // Scroll to top when filters change
+  // Scroll to the first result when a filter changes, not when the page opens.
+  const filterKey = [searchTerm, sortBy, versionFilter, sourceFilter, licenseFilter, categoryFilter, tagFilter].join("\n");
+  const scrolledFor = useRef(filterKey);
   useEffect(() => {
     const el = gridRef.current;
-    if (!el) return;
+    if (!el || scrolledFor.current === filterKey) return;
+    scrolledFor.current = filterKey;
     const stickyBarHeight = 72; // approx height of sticky filter bar (py-4 + content)
     window.scrollTo({ top: Math.max(0, el.offsetTop - stickyBarHeight) });
-  }, [searchTerm, sortBy, versionFilter, sourceFilter, licenseFilter, categoryFilter, tagFilter]);
+  }, [filterKey]);
 
   const handleSearchChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {

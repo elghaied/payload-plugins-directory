@@ -10,7 +10,12 @@ import { ModeToggle } from "./mode-toggler"
 import { NAV_LINKS, isActiveLink } from "./navLinks"
 
 // Narrow phones: these links move to the footer only, so the bar never scrolls sideways (MCP stays visible).
-const PHONE_HIDDEN: Record<string, string> = { "/stats": "hidden min-[400px]:block", "/about": "hidden min-[440px]:block" }
+const PHONE_HIDDEN: Record<string, string> = {
+  "/trending": "hidden min-[360px]:block",
+  "/stats": "hidden min-[440px]:block",
+  "/about": "hidden min-[490px]:block",
+  "/articles": "hidden min-[560px]:block",
+}
 
 export function Navbar() {
   const pathname = usePathname()
@@ -26,7 +31,7 @@ export function Navbar() {
             className="flex items-center gap-2 font-semibold tracking-tight text-foreground hover:opacity-80 transition-opacity"
           >
             <BrandMark />
-            <span className="hidden md:inline whitespace-nowrap">Payload Directory</span>
+            <span className="hidden min-[1060px]:inline whitespace-nowrap">Payload Directory</span>
           </Link>
 
           <div className="flex items-center gap-0.5 sm:gap-1">
@@ -37,7 +42,7 @@ export function Navbar() {
                 <Link
                   key={href}
                   href={href}
-                  className={`${PHONE_HIDDEN[href] ?? ""} px-1.5 sm:px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                  className={`${PHONE_HIDDEN[href] ?? ""} px-1.5 md:px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
                     isActive
                       ? "bg-accent text-accent-foreground"
                       : "text-muted-foreground hover:text-foreground hover:bg-accent/50"

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { ARTICLES } from "@/lib/articles";
 import { getPluginSummaries } from "@/lib/directory/queries";
 import { getCategoryIndex } from "@/lib/directory/taxonomy";
 import { getTemplateCategoryIndex, getTemplateSummaries } from "@/lib/templates/queries";
@@ -68,6 +69,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 0.6,
     },
+    ...["/articles", ...ARTICLES.map((a) => a.href)].map((path) => ({
+      url: `${base}${path}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
     {
       url: `${base}/mcp`,
       lastModified: new Date(),

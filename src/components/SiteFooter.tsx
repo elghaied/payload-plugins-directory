@@ -5,6 +5,7 @@ export const FOOTER_LINKS = [
   { href: "/about", label: "About" },
   { href: "/trending", label: "Trending" },
   { href: "/stats", label: "Stats" },
+  { href: "/articles", label: "Articles" },
   { href: "/mcp", label: "MCP server" },
   { href: "/submit", label: "Submit" },
   { href: "/feed.xml", label: "RSS", external: false },

@@ -17,10 +17,11 @@ const TONE_CLASS: Record<TrendTone, string> = {
   downloads: 'text-violet-600 dark:text-violet-500',
 }
 
-type Props = { title: string; metric: string; series: Point[]; tone: TrendTone; footnote?: string; outdated?: boolean }
+type Props = { title: string; metric: string; series: Point[]; tone: TrendTone; footnote?: string; outdated?: boolean; tall?: boolean }
 
-export function TrendChart({ title, metric, series, tone, footnote, outdated }: Props) {
+export function TrendChart({ title, metric, series, tone, footnote, outdated, tall }: Props) {
   const titleId = useId()
+  const height = tall ? 'h-56 sm:h-80' : 'h-32'
   const [active, setActive] = useState<number | null>(null)
   const since = useTrendSince()
   // Readiness ("trends appear after 7 days") is judged on the whole history; a range only narrows a chart that is ready.
@@ -79,7 +80,7 @@ export function TrendChart({ title, metric, series, tone, footnote, outdated }: 
         </span>
       </p>
       <div className="mt-3 flex gap-2">
-        <div aria-hidden className="relative h-32 w-10 shrink-0 text-right text-[10px] tabular-nums text-muted-foreground">
+        <div aria-hidden className={`relative ${height} w-10 shrink-0 text-right text-[10px] tabular-nums text-muted-foreground`}>
           {ticks.map((t, ti) => (
             <span key={t.value} className="absolute right-0 -translate-y-1/2" style={{ top: `${t.y}%` }}>
               {axisLabels[ti]}
@@ -90,7 +91,7 @@ export function TrendChart({ title, metric, series, tone, footnote, outdated }: 
           role="img"
           aria-label={model.label}
           tabIndex={0}
-          className="relative h-32 flex-1 touch-pan-y rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className={`relative ${height} flex-1 touch-pan-y rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring`}
           onPointerMove={onPointerMove}
           onPointerLeave={() => setActive(null)}
           onBlur={() => setActive(null)}

@@ -2,6 +2,7 @@ import { computeStats, versionAdoption } from "@/lib/directory/stats";
 import { OG_IMAGES } from "@/lib/siteOg";
 import { getDirectoryMeta, getPluginSummaries } from "@/lib/directory/queries";
 import { Metadata } from "next";
+import Link from "next/link";
 import { TrendChart } from "@/components/trends/TrendChart";
 import { GrowthDetails, GrowthTiles } from "@/components/trends/GrowthPanel";
 import { TrendRangePanel, TrendRangePicker, TrendRangeProvider } from "@/components/trends/TrendRange";
@@ -110,7 +111,8 @@ export default async function StatsPage() {
             Ecosystem Stats
           </h1>
           <p className="text-muted-foreground mt-1">
-            Last updated: {new Date(meta.lastUpdated).toLocaleDateString()}
+            Last updated: {new Date(meta.lastUpdated).toLocaleDateString()} ·{" "}
+            <Link href="/articles/payload-in-2026" className="underline underline-offset-4 hover:text-foreground">Payload in 2026</Link>
           </p>
         </div>
 

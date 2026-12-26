@@ -1,0 +1,24 @@
+.page { font-family: var(--font-geist-sans), Arial, sans-serif; }
+
+.title { font-size: clamp(3rem, 12.2vw, 10rem); line-height: 0.9; letter-spacing: -0.055em; font-weight: 650; margin-left: -0.05em; }
+.heading { font-size: clamp(1.9rem, 4.4vw, 3.5rem); line-height: 1.02; letter-spacing: -0.035em; font-weight: 600; text-wrap: balance; }
+
+/* The wall of sites: rows wider than the screen. They slide sideways only while the reader scrolls. */
+.wall { overflow: hidden; display: grid; gap: clamp(0.5rem, 1vw, 1rem); }
+.row { display: flex; gap: inherit; width: max-content; margin-left: -6vw; }
+.row:nth-child(even) { margin-left: -7vw; }
+.row img { width: max(11rem, 23vw); aspect-ratio: 16 / 10; object-fit: cover; border-radius: 0.375rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .row { animation: slide linear both; animation-timeline: scroll(root); animation-range: 0 110vh; }
+    .row:nth-child(even) { animation-direction: reverse; }
+  }
+}
+@keyframes slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-11vw); }
+}
+
+/* The Payload 4 band keeps the brand amber in both themes. */
+.amber { background: #ffb224; color: #1c1b19; }

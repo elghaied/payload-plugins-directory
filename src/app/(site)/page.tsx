@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { ArticleBanner } from "@/components/ArticleBanner";
 import { DirectoryHome } from "@/components/templates/DirectoryHome";
 import { getTemplateCategoryIndex, getTemplateSummaries } from "@/lib/templates/queries";
 import { getHomeFilterOptions } from "@/lib/directory/taxonomy";
 import { getDirectoryMeta, getPluginSummaries } from "@/lib/directory/queries";
+import { ARTICLES } from "@/lib/articles";
 import { getServerURL } from "@/lib/serverUrl";
 
 export const dynamic = "force-dynamic";
@@ -66,6 +68,9 @@ export default async function Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
+      <div className="mx-auto w-full max-w-7xl px-4 pt-4 sm:pt-6">
+        <ArticleBanner article={ARTICLES[0]} />
+      </div>
       <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><p className="text-muted-foreground">Loading plugins...</p></div>}>
         <DirectoryHome
           plugins={plugins}

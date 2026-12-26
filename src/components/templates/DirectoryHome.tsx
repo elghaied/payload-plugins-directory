@@ -25,7 +25,7 @@ export function DirectoryHome({ plugins, metadata, categories, tags, templates, 
     );
   return (
     <>
-      <div className="mx-auto flex w-full max-w-7xl px-4 pt-4 sm:px-6">
+      <div className="mx-auto flex w-full max-w-7xl px-4 pt-4">
         <nav aria-label="Directory type" className="flex w-full rounded-lg bg-muted p-1 sm:w-auto">
           {/* Real links; switching drops every other parameter. */}
           <Link href="/" aria-current={showTemplates ? undefined : "page"} className={tab(!showTemplates)}>
