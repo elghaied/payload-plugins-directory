@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Payload } from 'payload'
 import fixture from '../fixtures/legacy-plugins.json'
+import { createRepo } from './helpers/directory'
 import { getTestPayload, resetDatabase } from './helpers/payload'
 import { mapLegacy, type LegacyPluginsData } from '@/lib/seed/mapLegacy'
 import { seedDirectory } from '@/cli/seed'
@@ -41,6 +42,12 @@ describe('directory queries', () => {
     const { getPluginSummaries } = await import('@/lib/directory/queries')
     const slugs = (await getPluginSummaries()).map((p) => p.slug).sort()
     expect(slugs).toEqual(['684372049-better-localized-fields', 'official-plugin-form-builder'])
+  })
+  it('dates the directory by its latest sync, past repositories that never synced', async () => {
+    const { getDirectoryMeta } = await import('@/lib/directory/queries')
+    await createRepo(payload, { lastSyncedAt: '2099-01-02T00:00:00.000Z' })
+    await createRepo(payload, { lastSyncedAt: null })
+    expect((await getDirectoryMeta()).lastUpdated).toBe('2099-01-02T00:00:00.000Z')
   })
   it('returns null for hidden and trashed plugin details', async () => {
     const { getPluginDetail } = await import('@/lib/directory/queries')

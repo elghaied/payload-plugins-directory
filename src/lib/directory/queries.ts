@@ -83,9 +83,10 @@ export const getDirectoryMeta = unstable_cache(
     const p = await payload()
     const [count, latest] = await Promise.all([
       p.count({ collection: 'plugins', overrideAccess: false, user: null }),
-      p.find({ collection: 'repositories', overrideAccess: true, sort: '-lastSyncedAt', limit: 1, depth: 0 }),
+      // Postgres sorts empty dates first, so leave out repositories that never synced.
+      p.find({ collection: 'repositories', overrideAccess: true, where: { lastSyncedAt: { exists: true } }, sort: '-lastSyncedAt', limit: 1, depth: 0 }),
     ])
-    const lastUpdated = latest.docs[0]?.lastSyncedAt ?? latest.docs[0]?.updatedAt ?? new Date().toISOString()
+    const lastUpdated = latest.docs[0]?.lastSyncedAt ?? new Date().toISOString()
     return { lastUpdated, totalCount: count.totalDocs }
   },
   ['directory-meta'],
