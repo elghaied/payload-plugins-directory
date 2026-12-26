@@ -6,7 +6,7 @@ import { getTestPayload, resetDatabase } from './helpers/payload'
 import { createPlugin, createRepo, trashPlugin } from './helpers/directory'
 
 /**
- * Documents the Payload 4.0.0-beta.x behaviours the app works around (re-verified on 4.0.0-beta.3).
+ * Documents the Payload 4.0.0-beta.x behaviours the app works around (re-verified on 4.0.0-beta.15).
  * If one of these fails after an upgrade, the matching workaround may be removable or must be revisited.
  */
 let payload: Payload

@@ -133,6 +133,15 @@ describe('MCP transport guards', () => {
     expect(res.status).toBe(405)
     expect(res.headers.get('cache-control')).toBe('no-store')
   })
+  it('has no sign-in: the plugin\'s OAuth endpoints and metadata are 404', async () => {
+    const { handleEndpoints } = await import('payload')
+    const paths = ['POST register', 'POST token', 'GET authorize', 'POST authorize', 'GET jwks', 'GET .well-known/openid-configuration']
+    for (const [method, path] of [...paths.map((p) => p.split(' ').join(' /mcp/oauth/').split(' ')), ['GET', '/mcp/oauth-protected-resource']]) {
+      const body = method === 'POST' ? JSON.stringify({ redirect_uris: ['https://client.example/cb'] }) : undefined
+      const res = await handleEndpoints({ config: payload.config, request: new Request(`http://localhost/api${path}`, { method, body, headers: { 'content-type': 'application/json' } }) })
+      expect(`${method} ${path} ${res.status}`).toBe(`${method} ${path} 404`)
+    }
+  })
   it('allows one tool call per request: a second call on the same request is refused', async () => {
     const { searchPluginsTool } = await import('@/mcp/tools')
     const req = { payload: { logger: { error: () => undefined } } } as never

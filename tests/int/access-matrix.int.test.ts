@@ -3,6 +3,7 @@ import { createPayloadRequest, Forbidden, handleEndpoints, NotFound, ValidationE
 import type { Maintainer } from '@/payload-types'
 import { findPluginForRepository, findRepositoryIds } from '@/lib/submissions/duplicates'
 import { getSessionSecret, signSessionToken, SESSION_COOKIE } from '@/lib/auth/session'
+import { createPlugin, createRepo, createTemplate, trashPlugin } from './helpers/directory'
 import { getTestPayload, resetDatabase } from './helpers/payload'
 
 let payload: Payload
@@ -29,7 +30,7 @@ beforeAll(async () => {
     })
   }
   const trashed = await payload.find({ collection: 'plugins', overrideAccess: true, where: { slug: { equals: 'trashed-one' } } })
-  // Soft-delete (move to trash). In 4.0.0-beta.3 `payload.delete` removes the row permanently even on a
+  // Soft-delete (move to trash). In 4.0.0-beta.15 `payload.delete` removes the row permanently even on a
   // trash-enabled collection, so trash is set through `deletedAt`, as the admin UI's "Move to trash" does.
   await payload.update({
     collection: 'plugins',
@@ -143,6 +144,23 @@ describe('access matrix', () => {
     expect(asAdmin.createdBy).toEqual({ relationTo: 'users', value: editor.id })
     await payload.delete({ collection: 'categories', id: created.id, overrideAccess: true, context: { skipRevalidate: true } })
     await payload.delete({ collection: 'users', id: editor.id, overrideAccess: true })
+  })
+  it("a tag's generated `_h_contents` join shows visitors listed plugins and templates only", async () => {
+    const tag = await payload.create({ collection: 'tags', overrideAccess: true, context: { skipRevalidate: true }, data: { title: 'Join', slug: 'join-visibility' } })
+    const repo = (await createRepo(payload)).id
+    const listed = await createPlugin(payload, repo, { _h_tags: [tag.id] })
+    await createPlugin(payload, repo, { _h_tags: [tag.id], visibility: 'hidden' })
+    await trashPlugin(payload, (await createPlugin(payload, repo, { _h_tags: [tag.id] })).id)
+    await createTemplate(payload, repo, { _h_tags: [tag.id], visibility: 'hidden' })
+    const read = (where?: Where) =>
+      payload.findByID({ collection: 'tags', id: tag.id, overrideAccess: false, user: null, depth: 0, joins: { _h_contents: { count: true, where } } })
+        .then((doc) => ({ docs: doc._h_contents?.docs, total: doc._h_contents?.totalDocs }))
+    expect(await read()).toEqual({ docs: [{ relationTo: 'plugins', value: listed.id }], total: 1 })
+    // A caller's own filter cannot widen it.
+    expect(await read({ or: [{ visibility: { equals: 'hidden' } }] })).toEqual({ docs: [], total: 0 })
+    for (const collection of ['plugins', 'templates'] as const) {
+      await payload.delete({ collection, overrideAccess: true, trash: true, context: { skipRevalidate: true }, where: { repository: { equals: repo } } })
+    }
   })
   it('anonymous cannot read the settings global authorship', async () => {
     const settings = await payload.findGlobal({ slug: 'directory-settings', overrideAccess: false, user: null })
@@ -658,9 +676,10 @@ describe('plugins (maintainer edits)', () => {
       expect(await jobTags()).toHaveLength(before)
       await payload.update({ collection: 'plugins', id: bulkA, overrideAccess: false, user: maintainerA, data: { customTagline: 'Changed line' }, depth: 0, context: ctx })
       expect((await jobTags()).slice(before)).toEqual([['plugins', 'plugin:bulk-a']])
-      // plugin-search records synced documents in the caller's context; the maintainer flag must be the only other key.
+      // plugin-search records synced documents in the caller's context, and Payload whether the last write was a first
+      // write; the maintainer flag must be the only other key.
       expect(ctx).toMatchObject({ maintainerBranding: true })
-      expect(Object.keys(ctx).filter((k) => k !== 'syncedDocsSet')).toEqual(['maintainerBranding'])
+      expect(Object.keys(ctx).filter((k) => !['syncedDocsSet', '_isNewDoc'].includes(k))).toEqual(['maintainerBranding'])
     })
   })
 
