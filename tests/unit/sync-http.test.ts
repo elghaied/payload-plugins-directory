@@ -14,6 +14,9 @@ describe('rateLimitResetAt', () => {
   it('prefers retry-after (GitHub secondary limits, npm)', () => {
     expect(rateLimitResetAt(res(403, { 'retry-after': '60' }), now)).toEqual(new Date('2026-10-19T12:01:00Z'))
   })
+  it('waits at least 30 seconds, whatever retry-after says', () => {
+    expect(rateLimitResetAt(res(429, { 'retry-after': '0' }), now)).toEqual(new Date('2026-10-19T12:00:30Z'))
+  })
   it('defaults a bare 429 to one minute', () => {
     expect(rateLimitResetAt(res(429), now)).toEqual(new Date('2026-10-19T12:01:00Z'))
   })

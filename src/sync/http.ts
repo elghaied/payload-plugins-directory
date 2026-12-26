@@ -51,11 +51,14 @@ export class HttpError extends Error {
   }
 }
 
+/** npm answers 429 with `retry-after: 0` and keeps refusing: without a floor the re-queued job restarts at once, again and again. */
+const MIN_RETRY_AFTER_S = 30
+
 /** When a 403/429 response is a rate limit, the time it lifts; otherwise null. */
 export function rateLimitResetAt(res: Response, now: Date): Date | null {
   if (res.status !== 403 && res.status !== 429) return null
   const retryAfter = res.headers.get('retry-after')
-  if (retryAfter && /^\d+$/.test(retryAfter)) return new Date(now.getTime() + Number(retryAfter) * 1000)
+  if (retryAfter && /^\d+$/.test(retryAfter)) return new Date(now.getTime() + Math.max(Number(retryAfter), MIN_RETRY_AFTER_S) * 1000)
   if (res.headers.get('x-ratelimit-remaining') === '0') {
     const reset = Number(res.headers.get('x-ratelimit-reset'))
     if (Number.isFinite(reset) && reset > 0) return new Date(reset * 1000)

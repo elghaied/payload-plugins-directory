@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
   // overhead. Logos (512 KB) fit too. Each upload action reads exactly one file; never send several in one call.
   experimental: { serverActions: { bodySizeLimit: '3mb' } },
   turbopack: { root: path.resolve(dirname) },
+  // Here and not in Coolify: its www redirect is always temporary (302), so Google keeps the www addresses.
+  redirects: async () => [
+    { source: '/:path*', has: [{ type: 'host', value: 'www\\.(?<domain>.+)' }], destination: 'https://:domain/:path*', permanent: true },
+  ],
 }
 
 export default withPayload(nextConfig, { devBundleServerPackages: false })
