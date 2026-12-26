@@ -2,6 +2,7 @@ import { readmePreview } from './readme'
 import { authorDescriptionOf, pluginTagline } from './tagline'
 import type { Plugin, Repository } from '@/payload-types'
 import type { PayloadMajor } from '@/lib/versions'
+import { isValidPackageName } from '@/sync/packages'
 import { shownVersionRange } from '@/lib/templates/links'
 import type { PluginDetail, PluginSummary } from './types'
 
@@ -49,7 +50,8 @@ export function toSummary(doc: Plugin): PluginSummary {
   return {
     slug: doc.slug,
     name: doc.name,
-    packageName: doc.packageName ?? undefined,
+    // The name comes from someone else's package.json and is shown as a command to copy: only real npm names pass.
+    packageName: isValidPackageName(doc.packageName) ? doc.packageName : undefined,
     description: pluginTagline(doc),
     owner: repo.owner,
     ownerAvatar: repo.ownerAvatar ?? '',

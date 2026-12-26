@@ -1,5 +1,6 @@
 import type { Category, Plugin, Repository, Template } from '@/payload-types'
 import { clampChars } from '@/sync/limits'
+import { isValidPackageName } from '@/sync/packages'
 import { authorDescriptionOf, pluginTagline } from '@/lib/directory/tagline'
 import { canonicalVideoUrl, getStartedFor, parseDemoUrl, parseVideoUrl, shownVersionRange, websiteFallback } from '@/lib/templates/links'
 import { templateTagline } from '@/lib/templates/mappers'
@@ -76,10 +77,10 @@ export function toMcpPluginSummary(doc: Plugin, siteURL: string): McpPluginSumma
     name: doc.name,
     // The sync placeholder is not the author's words; it never becomes a tagline.
     tagline: pluginTagline({ customTagline: doc.customTagline, ai: doc.ai, description: authorDescriptionOf(doc.description) }),
-    packageName: doc.packageName ?? null,
+    packageName: isValidPackageName(doc.packageName) ? doc.packageName : null,
     directoryUrl: `${siteURL}/plugins/${doc.slug}`,
     repositoryUrl: repo?.url ?? null,
-    npmUrl: doc.packageName ? `https://www.npmjs.com/package/${doc.packageName}` : null,
+    npmUrl: isValidPackageName(doc.packageName) ? `https://www.npmjs.com/package/${doc.packageName}` : null,
     payloadMajors: doc.payloadMajors?.length ? [...doc.payloadMajors] : ['unknown'],
     category: categoryRef(doc.category),
     tags: (doc._h_tags ?? []).map(taxon).filter((t): t is McpTaxon => t !== null),
