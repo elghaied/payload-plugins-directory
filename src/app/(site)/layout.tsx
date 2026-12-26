@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { OG_IMAGES, TWITTER_IMAGES } from "@/lib/siteOg";
+import { OG_IMAGES } from "@/lib/siteOg";
 import localFont from "next/font/local";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -20,7 +20,7 @@ const geistMono = localFont({
 const siteMetadata: Metadata = {
   title: "Payload Directory — Discover Community & Official Plugins",
   description:
-    "Browse and discover 160+ Payload CMS plugins. Filter by version (v1, v2, v3), sort by stars, forks, or recent updates. Find official and community plugins for your Payload project.",
+    "Browse and discover 500+ Payload CMS plugins. Filter by version (v1 to v4), sort by stars, forks, or recent updates. Find official and community plugins for your Payload project.",
   // No canonical here: every page inherits it, so each page names its own.
   alternates: {
     types: { "application/rss+xml": "/feed.xml" },
@@ -28,20 +28,15 @@ const siteMetadata: Metadata = {
   openGraph: {
     title: "Payload Directory",
     description:
-      "Browse and discover 160+ Payload CMS plugins. Filter by version, sort by popularity, and find the right plugin for your project.",
+      "Browse and discover 500+ Payload CMS plugins. Filter by version, sort by popularity, and find the right plugin for your project.",
     url: "/",
     siteName: "Payload Directory",
     type: "website",
     locale: "en_US",
     images: OG_IMAGES,
   },
-  twitter: {
-    card: "summary_large_image",
-    images: TWITTER_IMAGES,
-    title: "Payload Directory",
-    description:
-      "Browse and discover 160+ Payload CMS plugins. Filter by version, sort by popularity, and find the right plugin for your project.",
-  },
+  // Only the card size: Next fills the rest from each page's own openGraph. Text set here would show on pages without a twitter block.
+  twitter: { card: "summary_large_image" },
   keywords: [
     "payload cms",
     "payload plugins",

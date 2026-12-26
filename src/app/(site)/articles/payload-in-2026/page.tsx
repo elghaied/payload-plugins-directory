@@ -15,7 +15,6 @@ import {
   ADAPTERS, FIGMA, FRAMEWORKS, NOTABLE_PLUGINS, PAYLOAD_DOWNLOADS, PAYLOAD_NUMBERS, STAR_CLIMBERS, TANSTACK_DATES, VERSION_3_FEATURES, VERSION_4_DATES,
   VERSION_4_FEATURES, WORKS_WITH, type DatedLink,
 } from "@/lib/recap/year2026";
-import { OG_IMAGES } from "@/lib/siteOg";
 import { categoryHref } from "@/lib/taxonomy/links";
 import { getTemplateSummaries } from "@/lib/templates/queries";
 import { additionsByYear, pluginCreatedOn } from "@/lib/trends/additions";
@@ -32,7 +31,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/articles/payload-in-2026" },
-  openGraph: { url: "/articles/payload-in-2026", images: OG_IMAGES, title: TITLE, description: DESCRIPTION },
+  openGraph: { url: "/articles/payload-in-2026", images: [{ url: "/recap-2026/share.jpg", width: 1200, height: 630, alt: "Payload in 2026: the year in plugins, templates and sites" }], title: TITLE, description: DESCRIPTION },
 };
 
 export const dynamic = "force-dynamic";

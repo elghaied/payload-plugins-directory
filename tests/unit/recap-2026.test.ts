@@ -28,6 +28,7 @@ describe('2026 recap page', () => {
   it('has its own canonical and og:url', () => {
     expect(recap.metadata.alternates?.canonical).toBe('/articles/payload-in-2026')
     expect(recap.metadata.openGraph?.url).toBe('/articles/payload-in-2026')
+    expect(recap.metadata.openGraph?.images).toMatchObject([{ url: '/recap-2026/share.jpg' }])
   })
   it('stays on 2026 when opened in a later year', async () => {
     state.plugins = [plugin('a', '2025-05-01'), plugin('b', '2026-05-01'), plugin('c', '2026-06-01'), plugin('d', '2027-02-01')]
