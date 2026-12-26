@@ -77,9 +77,9 @@ export async function SubmissionsWidget({ req }: WidgetServerProps) {
           <Pill pillStyle={res.totalDocs ? 'warning' : 'success'} rounded>
             {res.totalDocs ? `${res.totalDocs} waiting` : 'All clear'}
           </Pill>
-          <a className="pd-link pd-small" href={listHref}>
+          <Link className="pd-link pd-small" href={listHref}>
             Open the full list
-          </a>
+          </Link>
         </div>
       </div>
       {res.docs.length === 0 ? (
@@ -146,9 +146,9 @@ export async function SubmissionsWidget({ req }: WidgetServerProps) {
       {res.totalDocs > res.docs.length && (
         <p className="pd-small pd-muted" style={{ margin: 0 }}>
           Showing the oldest {res.docs.length} of {res.totalDocs}.{' '}
-          <a className="pd-link" href={listHref}>
+          <Link className="pd-link" href={listHref}>
             See all
-          </a>
+          </Link>
         </p>
       )}
     </section>
