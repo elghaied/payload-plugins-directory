@@ -10,6 +10,7 @@ import { README_MARKDOWN_MAX } from "@/lib/directory/readmeLimits";
 import { getServerURL } from "@/lib/serverUrl";
 import { BadgeEmbed } from "@/components/BadgeEmbed";
 import { getPluginTrends } from "@/lib/trends/queries";
+import { pluginCreatedOn } from "@/lib/trends/additions";
 import { daysBetween, formatDay, utcToday } from "@/lib/trends/days";
 import type { PluginTrends } from "@/lib/trends/types";
 import { TrendChart } from "@/components/trends/TrendChart";
@@ -114,6 +115,8 @@ export default async function PluginDetailPage({
 
   const lead = plugin.customTagline ?? plugin.description;
 
+  const createdOn = pluginCreatedOn(plugin) ?? plugin.createdAt;
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -128,7 +131,7 @@ export default async function PluginDetailPage({
       name: plugin.owner,
     },
     dateModified: plugin.lastUpdate,
-    dateCreated: plugin.createdAt,
+    dateCreated: createdOn,
     ...(plugin.license ? { license: plugin.license } : {}),
     ...(plugin.packageName
       ? { offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } }
@@ -190,7 +193,7 @@ export default async function PluginDetailPage({
               <CopySnippet label="Install" value={`npm i ${plugin.npmPackage}`} />
             </div>
           ) : (
-            <p className="mb-4 text-sm text-muted-foreground">npm does not link a package to this repository, so check the README for how to install it. Is it yours? Add a <code>repository</code> field to its package.json.</p>
+            <p className="mb-4 text-sm text-muted-foreground">We have not confirmed an npm package for this repository, so check the README for how to install it. Is it yours? The <code>repository</code> field of the published package has to point here.</p>
           )}
           <div className="mb-8 flex gap-2">
             <a href={plugin.url} target="_blank" rel="noopener noreferrer" className={`${SIDE_LINK} flex-1 bg-primary text-primary-foreground hover:bg-primary/85`}>
@@ -233,7 +236,7 @@ export default async function PluginDetailPage({
             {plugin.license && <Fact label="License">{plugin.license}</Fact>}
             <Fact label="Updated"><span title={formatDate(plugin.lastUpdate)}>{formatRelativeTime(plugin.lastUpdate)}</span></Fact>
             {plugin.npm?.lastPublish && <Fact label="Published">{formatDate(plugin.npm.lastPublish)}</Fact>}
-            <Fact label="Created">{formatDate(plugin.createdAt)}</Fact>
+            <Fact label="Created">{formatDate(createdOn)}</Fact>
             {/* Only a category that resolves in the current tree (its trail) gets a link: never one to a 404. */}
             {plugin.category && trail.length > 0 && (
               <Fact label="Category"><Link href={categoryHref(plugin.category.path)} className="underline underline-offset-4">{plugin.category.title}</Link></Fact>

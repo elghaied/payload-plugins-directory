@@ -133,6 +133,9 @@
 #    COOLIFY_TOKEN. GitHub secret COOLIFY_DEPLOY_WEBHOOK = https://<coolify-host>/api/v1/deploy?uuid=<web-uuid>,<worker-uuid>
 #    (comma-separated uuids deploy both; the workflow POSTs it). Only main runs that step. Web and worker restart together; the worker
 #    may briefly run new code before web finishes migrating, its jobs retry.
+#    EXCEPTION, a release whose migrations change existing columns (4.0.0-beta.15 does: 20261226_081045_row_ids turns the ids of the job
+#    log into numbers, which an older worker cannot write). Back up Postgres, STOP `worker`, redeploy `web`, wait until it is healthy,
+#    then redeploy `worker`. Going back to the older image needs that backup.
 #
 # 8. CLOUDFLARE RULES. Rule limits depend on the plan (Cloudflare docs, rate limiting rules, "Availability"):
 #      Free:     1 rate-limit rule; fields: Path and Verified Bot only (no Method, no Query); counted per IP; period 10 s; block 10 s.

@@ -11,6 +11,7 @@ import {
   formatSize,
   getHealthDisplay,
 } from "@/lib/formatters";
+import { pluginCreatedOn } from "@/lib/trends/additions";
 
 interface ComparisonViewProps {
   open: boolean;
@@ -107,7 +108,7 @@ export function ComparisonView({ open, plugins, onRemove, onClose }: ComparisonV
       label: "Created",
       render: (p) => (
         <span className="text-muted-foreground">
-          {formatRelativeTimeShort(p.createdAt)}
+          {formatRelativeTimeShort(pluginCreatedOn(p) ?? p.createdAt)}
         </span>
       ),
       getBest: () => new Set<string>(),

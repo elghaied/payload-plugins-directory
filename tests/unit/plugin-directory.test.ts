@@ -56,6 +56,18 @@ describe('PluginDirectory', () => {
   it('falls back to the default order for an unknown sort value', () => {
     expect(render('sort=nope')).toContain('Recently updated')
   })
+  it('ignores an unknown source value', () => {
+    const html = render('source=foo')
+    expect(rows(html)).toBe(24)
+    expect(html).not.toContain('Remove filter')
+  })
+  it('dates a new plugin by its first npm publish, not by its older repository', () => {
+    const list = [...Array.from({ length: 5 }, (_, i) => plugin(i, { createdAt: '2026-06-01T00:00:00.000Z' })), plugin(9, { createdAt: '2021-01-01T00:00:00.000Z', firstPublish: '2026-12-01' })]
+    nav.params = new URLSearchParams('sort=created')
+    const html = renderToStaticMarkup(createElement(PluginDirectory, { plugins: list, metadata: { lastUpdated: '', totalCount: 6 }, categories: [], tags: [] }))
+    const [justAdded, results] = [html.slice(html.indexOf('Just added')), html.slice(html.indexOf('<h3'))]
+    for (const part of [justAdded, results]) expect(part.match(/\/plugins\/(p\d+)/)?.[1]).toBe('p9')
+  })
   it('offers the install command only for a package npm links to the repository', () => {
     const one = (over: Partial<PluginSummary>) => renderToStaticMarkup(createElement(PluginDirectory, { plugins: [plugin(1, over)], metadata: { lastUpdated: '', totalCount: 1 }, categories: [], tags: [] }))
     expect(one({ packageName: 'payload-s3', latestVersion: '1.0.0' })).not.toContain('npm i ')

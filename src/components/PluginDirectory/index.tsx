@@ -12,6 +12,7 @@ import type { PluginSummary as Plugin } from "@/lib/directory/types";
 import { SortOption, VersionFilter } from "../../types";
 import { matchesCategory, matchesTag, resolveCategoryParam, resolveTagParam, sortRecentlyUpdated, UNCATEGORIZED, type CategoryOption, type TagOption } from "@/lib/directory/filters";
 import { formatPluginCount, formatRelativeTime } from "@/lib/formatters";
+import { pluginCreatedOn } from "@/lib/trends/additions";
 import { cn } from "@/lib/utils";
 import { ComparisonView } from "../ComparisonView";
 import { HomeIntro, SEARCH_ICON, SEARCH_INPUT } from "../HomeIntro";
@@ -20,6 +21,7 @@ import { FilterPanel, type FilterValues } from "./FilterPanel";
 import { PluginRow } from "./PluginRow";
 
 const PAGE_SIZE = 24;
+const createdOn = (p: Plugin) => pluginCreatedOn(p) ?? "";
 
 const SORT_LABELS: Record<SortOption, string> = {
   recent: "Recently updated",
@@ -60,7 +62,8 @@ export const PluginDirectory: React.FC<PluginDirectoryProps> = ({ plugins, metad
       : ["1", "2", "3", "4", "unknown"].includes(rawVersion ?? "")
         ? (rawVersion as VersionFilter)
         : "all";
-  const sourceFilter = (searchParams.get("source") as SourceFilter) || "all";
+  const rawSource = searchParams.get("source");
+  const sourceFilter: SourceFilter = rawSource === "official" || rawSource === "community" ? rawSource : "all";
   const licenseFilter = searchParams.get("license") || "all";
   // Values the selects do not render (unknown, empty, renamed) fall back to "all".
   const tagTitles = useMemo(() => new Map(tags.map((t) => [t.slug, t.title])), [tags]);
@@ -177,9 +180,7 @@ export const PluginDirectory: React.FC<PluginDirectoryProps> = ({ plugins, metad
         case "forks":
           return b.forks - a.forks;
         case "created":
-          return (
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-          );
+          return createdOn(b).localeCompare(createdOn(a));
         case "downloads":
           return (b.weeklyDownloads ?? 0) - (a.weeklyDownloads ?? 0);
         case "health":
@@ -193,7 +194,7 @@ export const PluginDirectory: React.FC<PluginDirectoryProps> = ({ plugins, metad
   }, [plugins, searchTerm, sortBy, versionFilter, sourceFilter, licenseFilter, categoryFilter, tagFilter, categories, tagTitles]);
 
   const recentlyAdded = useMemo(
-    () => [...plugins].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 4),
+    () => [...plugins].sort((a, b) => createdOn(b).localeCompare(createdOn(a))).slice(0, 4),
     [plugins]
   );
 
@@ -321,7 +322,7 @@ export const PluginDirectory: React.FC<PluginDirectoryProps> = ({ plugins, metad
                 <img src={plugin.ownerAvatar} alt="" className="h-9 w-9 shrink-0 rounded-full" loading="lazy" />
                 <div className="min-w-0 leading-tight">
                   <Link href={`/plugins/${plugin.slug}`} className="block truncate font-medium capitalize underline-offset-4 hover:underline">{plugin.name}</Link>
-                  <span className="text-sm text-muted-foreground">{formatRelativeTime(plugin.createdAt)}</span>
+                  <span className="text-sm text-muted-foreground">{formatRelativeTime(createdOn(plugin))}</span>
                 </div>
               </li>
             ))}
