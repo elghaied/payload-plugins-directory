@@ -70,3 +70,20 @@ export function resolveCategoryParam(raw: string | null, options: readonly Categ
 /** URL `tag` -> a value the Select renders, else 'all'. */
 export const resolveTagParam = (raw: string | null, tags: readonly TagOption[]): string =>
   raw && tags.some((t) => t.slug === raw) ? raw : 'all'
+
+/**
+ * Most recently updated first, in rounds: every repository's latest released plugin, then every second one, and so on.
+ * An update is a push to the repository, so without the rounds one push lifts all plugins of a monorepo to the top together.
+ */
+export function sortRecentlyUpdated(plugins: readonly PluginSummary[]): PluginSummary[] {
+  const placed = new Map<string, number>()
+  const rounds = [...plugins]
+    .sort((a, b) => (b.lastPublish ?? '').localeCompare(a.lastPublish ?? ''))
+    .map((plugin) => {
+      const round = placed.get(plugin.repositoryUrl) ?? 0
+      placed.set(plugin.repositoryUrl, round + 1)
+      return { plugin, round }
+    })
+  // ISO timestamps; a missing one is '' and sorts last.
+  return rounds.sort((a, b) => a.round - b.round || b.plugin.lastUpdate.localeCompare(a.plugin.lastUpdate)).map((r) => r.plugin)
+}

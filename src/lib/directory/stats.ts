@@ -26,21 +26,6 @@ export function computeStats(plugins: PluginSummary[]) {
     .slice(0, 10)
     .map(([name, data]) => ({ name, count: data.count, avatar: data.avatar }));
 
-  // Growth by month (last 12 months)
-  const now = new Date();
-  const months: { label: string; count: number }[] = [];
-  for (let i = 11; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    const label = d.toLocaleDateString("en-US", { month: "short", year: "2-digit" });
-    const monthStart = d.getTime();
-    const monthEnd = new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime();
-    const count = plugins.filter((p) => {
-      const t = new Date(p.createdAt).getTime();
-      return t >= monthStart && t < monthEnd;
-    }).length;
-    months.push({ label, count });
-  }
-
   // Quick numbers — deduplicate by root repo URL so monorepo plugins don't inflate totals
   // Each monorepo package has a unique url like .../tree/main/packages/plugin-foo,
   // so we strip the /tree/... suffix to get the canonical repo key.
@@ -119,7 +104,6 @@ export function computeStats(plugins: PluginSummary[]) {
     total,
     licenseDistribution,
     topAuthors,
-    months,
     totalStars,
     totalForks,
     medianStars,

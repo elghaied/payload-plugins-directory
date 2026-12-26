@@ -44,7 +44,7 @@ import {
 } from "@/components/ui/drawer";
 import type { PluginSummary as Plugin } from "@/lib/directory/types";
 import { SortOption, VersionFilter } from "../../types";
-import { matchesCategory, matchesTag, resolveCategoryParam, resolveTagParam, UNCATEGORIZED, type CategoryOption, type TagOption } from "@/lib/directory/filters";
+import { matchesCategory, matchesTag, resolveCategoryParam, resolveTagParam, sortRecentlyUpdated, UNCATEGORIZED, type CategoryOption, type TagOption } from "@/lib/directory/filters";
 import { TaxonomyFilters } from "./TaxonomyFilters";
 import { PayloadIcon } from "../PayloadIcon";
 import { ComparisonView } from "../ComparisonView";
@@ -357,7 +357,7 @@ export const PluginDirectory: React.FC<PluginDirectoryProps> = ({
   const router = useRouter();
 
   const searchTerm = searchParams.get("q") || "";
-  const sortBy = (searchParams.get("sort") as SortOption) || "featured";
+  const sortBy = (searchParams.get("sort") as SortOption) || "recent";
   const rawVersion = searchParams.get("version");
   const versionFilter: VersionFilter =
     rawVersion === "0"
@@ -414,7 +414,7 @@ export const PluginDirectory: React.FC<PluginDirectoryProps> = ({
   const filteredAndSortedPlugins = useMemo(() => {
     const searchLower = searchTerm.toLowerCase();
 
-    // For "featured" sort: official plugins inherit the payload monorepo's
+    // For the Featured sort: official plugins inherit the payload monorepo's
     // stars (~40k), which vastly inflates their ranking. Compute a fair
     // score by using the median of the top 10 community plugins' stars,
     // so official plugins rank among popular community ones, not above all.
@@ -428,75 +428,69 @@ export const PluginDirectory: React.FC<PluginDirectoryProps> = ({
         ? top10[Math.floor(top10.length / 2)]
         : 0;
 
-    return plugins
-      .filter((plugin) => {
-        const matchesSearch =
-          !searchTerm ||
-          plugin.name.toLowerCase().includes(searchLower) ||
-          plugin.description.toLowerCase().includes(searchLower) ||
-          plugin.topics.some((topic) =>
-            topic.toLowerCase().includes(searchLower)
-          ) ||
-          plugin.owner.toLowerCase().includes(searchLower) ||
-          (plugin.packageName?.toLowerCase().includes(searchLower) ?? false) ||
-          (plugin.tags?.some(
-            (t) =>
-              t.includes(searchLower) ||
-              (tagTitles.get(t)?.toLowerCase().includes(searchLower) ?? false)
-          ) ?? false);
+    const matching = plugins.filter((plugin) => {
+      const matchesSearch =
+        !searchTerm ||
+        plugin.name.toLowerCase().includes(searchLower) ||
+        plugin.description.toLowerCase().includes(searchLower) ||
+        plugin.topics.some((topic) =>
+          topic.toLowerCase().includes(searchLower)
+        ) ||
+        plugin.owner.toLowerCase().includes(searchLower) ||
+        (plugin.packageName?.toLowerCase().includes(searchLower) ?? false) ||
+        (plugin.tags?.some(
+          (t) =>
+            t.includes(searchLower) ||
+            (tagTitles.get(t)?.toLowerCase().includes(searchLower) ?? false)
+        ) ?? false);
 
-        const matchesVersion =
-          versionFilter === "all" ||
-          plugin.payloadMajors.includes(versionFilter as Plugin["payloadMajors"][number]);
+      const matchesVersion =
+        versionFilter === "all" ||
+        plugin.payloadMajors.includes(versionFilter as Plugin["payloadMajors"][number]);
 
-        const matchesSource =
-          sourceFilter === "all" ||
-          (sourceFilter === "official" && plugin.isOfficial) ||
-          (sourceFilter === "community" && !plugin.isOfficial);
+      const matchesSource =
+        sourceFilter === "all" ||
+        (sourceFilter === "official" && plugin.isOfficial) ||
+        (sourceFilter === "community" && !plugin.isOfficial);
 
-        const matchesLicense =
-          licenseFilter === "all" || plugin.license === licenseFilter;
+      const matchesLicense =
+        licenseFilter === "all" || plugin.license === licenseFilter;
 
-        const matchesTaxonomy =
-          matchesCategory(plugin, categoryFilter, categories) && matchesTag(plugin, tagFilter);
+      const matchesTaxonomy =
+        matchesCategory(plugin, categoryFilter, categories) && matchesTag(plugin, tagFilter);
 
-        return matchesSearch && matchesVersion && matchesSource && matchesLicense && matchesTaxonomy;
-      })
-      .sort((a, b) => {
-        switch (sortBy) {
-          case "featured": {
-            // Official plugins inherit the payload repo's stars (~40k),
-            // which isn't representative of the individual plugin's popularity.
-            // Cap official plugin stars to the max community plugin stars
-            // so they appear near the top but don't dominate the list.
-            const aStars = a.isOfficial ? officialEffectiveStars : a.stars;
-            const bStars = b.isOfficial ? officialEffectiveStars : b.stars;
-            if (bStars !== aStars) return bStars - aStars;
-            return new Date(b.lastUpdate).getTime() - new Date(a.lastUpdate).getTime();
-          }
-          case "stars":
-            return b.stars - a.stars;
-          case "forks":
-            return b.forks - a.forks;
-          case "recent":
-            return (
-              new Date(b.lastUpdate).getTime() -
-              new Date(a.lastUpdate).getTime()
-            );
-          case "created":
-            return (
-              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-            );
-          case "downloads":
-            return (b.weeklyDownloads ?? 0) - (a.weeklyDownloads ?? 0);
-          case "health":
-            return (b.healthScore ?? 0) - (a.healthScore ?? 0);
-          case "name":
-            return a.name.localeCompare(b.name);
-          default:
-            return 0;
+      return matchesSearch && matchesVersion && matchesSource && matchesLicense && matchesTaxonomy;
+    });
+    // The other orders keep "recently updated" between equals (the sort is stable).
+    return sortRecentlyUpdated(matching).sort((a, b) => {
+      switch (sortBy) {
+        case "popular": {
+          // Official plugins inherit the payload repo's stars (~40k),
+          // which isn't representative of the individual plugin's popularity.
+          // Cap official plugin stars to the max community plugin stars
+          // so they appear near the top but don't dominate the list.
+          const aStars = a.isOfficial ? officialEffectiveStars : a.stars;
+          const bStars = b.isOfficial ? officialEffectiveStars : b.stars;
+          return bStars - aStars;
         }
-      });
+        case "stars":
+          return b.stars - a.stars;
+        case "forks":
+          return b.forks - a.forks;
+        case "created":
+          return (
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          );
+        case "downloads":
+          return (b.weeklyDownloads ?? 0) - (a.weeklyDownloads ?? 0);
+        case "health":
+          return (b.healthScore ?? 0) - (a.healthScore ?? 0);
+        case "name":
+          return a.name.localeCompare(b.name);
+        default:
+          return 0;
+      }
+    });
   }, [plugins, searchTerm, sortBy, versionFilter, sourceFilter, licenseFilter, categoryFilter, tagFilter, categories, tagTitles]);
 
   // Recently added plugins (last 90 days), shown only on unfiltered view
@@ -516,7 +510,7 @@ export const PluginDirectory: React.FC<PluginDirectoryProps> = ({
     licenseFilter === "all" &&
     categoryFilter === "all" &&
     tagFilter === "all" &&
-    sortBy === "featured";
+    sortBy === "recent";
 
   // Responsive column count
   const [columnCount, setColumnCount] = useState(3);
@@ -588,7 +582,7 @@ export const PluginDirectory: React.FC<PluginDirectoryProps> = ({
   }, [updateParams]);
 
   const handleSortChange = useCallback((value: SortOption) => {
-    updateParams({ sort: value });
+    updateParams({ sort: value === "recent" ? null : value });
   }, [updateParams]);
 
   const handleSourceChange = useCallback((value: SourceFilter) => {
@@ -868,12 +862,12 @@ export const PluginDirectory: React.FC<PluginDirectoryProps> = ({
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="featured">Featured</SelectItem>
+                <SelectItem value="recent">Recently Updated</SelectItem>
+                <SelectItem value="popular">Featured</SelectItem>
                 <SelectItem value="stars">Most Stars</SelectItem>
                 <SelectItem value="downloads">Most Downloads</SelectItem>
                 <SelectItem value="health">Health Score</SelectItem>
                 <SelectItem value="forks">Most Forks</SelectItem>
-                <SelectItem value="recent">Recently Updated</SelectItem>
                 <SelectItem value="created">Recently Created</SelectItem>
                 <SelectItem value="name">Name (A-Z)</SelectItem>
               </SelectContent>
@@ -1142,12 +1136,12 @@ export const PluginDirectory: React.FC<PluginDirectoryProps> = ({
                   <SelectValue placeholder="Sort by" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="featured">Featured</SelectItem>
+                  <SelectItem value="recent">Recently Updated</SelectItem>
+                  <SelectItem value="popular">Featured</SelectItem>
                   <SelectItem value="stars">Most Stars</SelectItem>
                   <SelectItem value="downloads">Most Downloads</SelectItem>
                   <SelectItem value="health">Health Score</SelectItem>
                   <SelectItem value="forks">Most Forks</SelectItem>
-                  <SelectItem value="recent">Recently Updated</SelectItem>
                   <SelectItem value="created">Recently Created</SelectItem>
                   <SelectItem value="name">Name (A-Z)</SelectItem>
                 </SelectContent>

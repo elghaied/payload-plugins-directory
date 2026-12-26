@@ -49,7 +49,7 @@ describe('runNpmStats', () => {
     expect([...r.updated].sort()).toEqual(['official-plugin-seo', 's1'])
     expect(r.revalidateTags).toEqual(['plugins', 'plugin:official-plugin-seo', 'plugin:s1'])
     expect(await bySlug('s1')).toMatchObject({
-      npm: { weeklyDownloads: 500, monthlyDownloads: 2000, latestVersion: '1.2.0', unpackedSize: 20000, dependencyCount: 0, lastPublish: '2026-10-10T00:00:00.000Z' },
+      npm: { weeklyDownloads: 500, monthlyDownloads: 2000, latestVersion: '1.2.0', unpackedSize: 20000, dependencyCount: 0, lastPublish: '2026-10-10T00:00:00.000Z', firstPublish: '2025-03-01T00:00:00.000Z' },
     })
     const official = await bySlug('official-plugin-seo')
     expect(official.payloadMajors).toEqual(['4'])

@@ -1,4 +1,4 @@
-import { addDays, asDay, daysBetween, type Day } from './days'
+import { addDays, asDay, daysBetween, utcDay, type Day } from './days'
 
 export type Point = { date: Day; value: number }
 export type Growth = { from: Point; to: Point; delta: number; pct: number | null }
@@ -34,6 +34,14 @@ export function growthOverWindow(
     }
   }
   return null
+}
+
+/** Growth of something created inside the window: it grew from 0. null when it is older or has no value on asOf. */
+export function growthSinceCreation(series: Point[], asOf: Day, windowDays: number, createdAt: string | null): Growth | null {
+  const created = createdAt ? utcDay(createdAt) : null
+  const to = series.find((p) => p.date === asOf)
+  if (!to || !created || created <= addDays(asOf, -windowDays)) return null
+  return { from: { date: created, value: 0 }, to, delta: to.value, pct: null }
 }
 
 /** How much history exists. `ready` = first and last snapshot are at least a full window apart. */

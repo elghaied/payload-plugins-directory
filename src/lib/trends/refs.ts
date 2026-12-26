@@ -12,6 +12,7 @@ export function toListedRef(doc: Plugin): ListedPluginRef {
     name: doc.name,
     isOfficial: Boolean(doc.isOfficial),
     firstSeenAt: doc.firstSeenAt ?? null,
+    firstPublish: doc.npm?.firstPublish ?? null,
     repository: {
       id: repo.id,
       fullName: repo.fullName,

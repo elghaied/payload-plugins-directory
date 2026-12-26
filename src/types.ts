@@ -16,11 +16,14 @@ export interface NpmData {
   latestVersion: string;
   unpackedSize: number | null;
   lastPublish: string;
+  /** When the package first appeared on npm (registry `time.created`), or null. */
+  firstPublish: string | null;
   dependencyCount: number;
   /** `payload` range of a newer prerelease dist-tag (e.g. `next`), or null. */
   prereleasePayloadRange: string | null;
 }
 
 
-export type SortOption = "featured" | "stars" | "forks" | "recent" | "created" | "name" | "downloads" | "health";
+/** "recent" is the default. The Featured order is "popular" in the URL, because updateParams strips "featured". */
+export type SortOption = "popular" | "stars" | "forks" | "recent" | "created" | "name" | "downloads" | "health";
 export type VersionFilter = "all" | "unknown" | "1" | "2" | "3" | "4";

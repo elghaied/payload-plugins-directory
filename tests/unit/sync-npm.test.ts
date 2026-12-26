@@ -11,13 +11,13 @@ describe('createNpmClient().getPackage', () => {
     const f = fakeFetch(
       npmRoutes('payload-seo', {
         version: '2.1.0', weekly: 1234, monthly: 5000, deps: { a: '1', b: '2' }, size: 30_000,
-        published: '2026-10-01T00:00:00.000Z', repositoryUrl: 'git+https://github.com/acme/seo.git',
+        published: '2026-10-01T00:00:00.000Z', created: '2024-05-06T00:00:00.000Z', repositoryUrl: 'git+https://github.com/acme/seo.git',
       }),
     )
     expect(await createNpmClient({ fetch: f, now }).getPackage('payload-seo')).toEqual({
       data: {
         weeklyDownloads: 1234, monthlyDownloads: 5000, latestVersion: '2.1.0', unpackedSize: 30000,
-        lastPublish: '2026-10-01T00:00:00.000Z', dependencyCount: 2, prereleasePayloadRange: null,
+        lastPublish: '2026-10-01T00:00:00.000Z', firstPublish: '2024-05-06T00:00:00.000Z', dependencyCount: 2, prereleasePayloadRange: null,
       },
       repositoryUrl: 'git+https://github.com/acme/seo.git',
     })

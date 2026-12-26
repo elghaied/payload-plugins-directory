@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { OG_IMAGES } from "@/lib/siteOg";
 import type { ReactNode } from "react";
 import { RankedList, type RankedRow } from "@/components/trends/RankedList";
+import { downloadRow, starRow } from "@/components/trends/moverRows";
 import { TrendEmpty } from "@/components/trends/TrendEmpty";
 import { formatRelativeTime } from "@/lib/formatters";
-import { insufficientMessage, signed } from "@/lib/trends/chartModel";
+import { insufficientMessage } from "@/lib/trends/chartModel";
 import { addDays, daysBetween, formatDay } from "@/lib/trends/days";
 import { TREND_WINDOW_DAYS, type Coverage } from "@/lib/trends/growth";
 import { getTrendingData } from "@/lib/trends/queries";
-import type { DownloadMover, NewPlugin, RecentRepo, StarMover, TrendingData } from "@/lib/trends/types";
+import type { NewPlugin, RecentRepo, TrendingData } from "@/lib/trends/types";
 
 export const dynamic = "force-dynamic";
 
@@ -25,36 +26,6 @@ export const metadata: Metadata = {
       "The fastest-growing Payload CMS plugins this week by GitHub stars and npm downloads, plus new and recently updated plugins.",
   },
 };
-
-const percent = (p: number | null) =>
-  p === null ? undefined : `${p >= 0 ? "+" : "−"}${Math.abs(p * 100).toFixed(1)}%`;
-
-function starRow(m: StarMover): RankedRow {
-  const single = m.plugins.length === 1;
-  return {
-    key: m.fullName,
-    href: `/plugins/${m.plugins[0].slug}`,
-    avatar: m.ownerAvatar,
-    title: single ? m.plugins[0].name : m.fullName,
-    subtitle: single ? `by ${m.owner}` : `${m.plugins.length} plugins · by ${m.owner}`,
-    value: `${signed(m.growth.delta)} ★`,
-    valueLabel: `${m.growth.delta.toLocaleString("en-US")} new stars`,
-    detail: percent(m.growth.pct),
-  };
-}
-
-function downloadRow(m: DownloadMover): RankedRow {
-  return {
-    key: m.slug,
-    href: `/plugins/${m.slug}`,
-    avatar: m.ownerAvatar,
-    title: m.name,
-    subtitle: `by ${m.owner}`,
-    value: signed(m.growth.delta),
-    valueLabel: `${m.growth.delta.toLocaleString("en-US")} more weekly downloads`,
-    detail: percent(m.growth.pct),
-  };
-}
 
 function newRow(n: NewPlugin, today: string): RankedRow {
   return {

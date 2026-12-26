@@ -10,7 +10,7 @@ const repo = (id: number, fullName: string, extra: Partial<Repo> = {}): Repo => 
   githubCreatedAt: '2020-01-01T00:00:00Z', ...extra,
 })
 const ref = (id: number, slug: string, r: Repo, extra: Partial<ListedPluginRef> = {}): ListedPluginRef => ({
-  id, slug, name: slug, isOfficial: false, firstSeenAt: '2026-08-01T10:00:00Z', repository: r, ...extra,
+  id, slug, name: slug, isOfficial: false, firstSeenAt: '2026-08-01T10:00:00Z', firstPublish: null, repository: r, ...extra,
 })
 const asOf = '2026-10-19'
 const week = (start: number, end: number): Point[] => [{ date: '2026-10-12', value: start }, { date: asOf, value: end }]
@@ -18,11 +18,11 @@ const week = (start: number, end: number): Point[] => [{ date: '2026-10-12', val
 describe('toListedRef', () => {
   it('maps a depth-1 plugin doc and refuses an unpopulated repository', () => {
     const doc = {
-      id: 7, slug: 's', name: 'n', isOfficial: true, firstSeenAt: '2026-10-01T00:00:00.000Z',
+      id: 7, slug: 's', name: 'n', isOfficial: true, firstSeenAt: '2026-10-01T00:00:00.000Z', npm: { firstPublish: '2024-02-01T00:00:00.000Z' },
       repository: { id: 3, fullName: 'o/r', owner: 'o', ownerAvatar: null, pushedAt: null, githubCreatedAt: '2024-01-01T00:00:00.000Z' },
     }
     expect(toListedRef(doc as never)).toEqual({
-      id: 7, slug: 's', name: 'n', isOfficial: true, firstSeenAt: '2026-10-01T00:00:00.000Z',
+      id: 7, slug: 's', name: 'n', isOfficial: true, firstSeenAt: '2026-10-01T00:00:00.000Z', firstPublish: '2024-02-01T00:00:00.000Z',
       repository: { id: 3, fullName: 'o/r', owner: 'o', ownerAvatar: '', pushedAt: null, githubCreatedAt: '2024-01-01T00:00:00.000Z' },
     })
     expect(() => toListedRef({ ...doc, repository: 3 } as never)).toThrow(/depth/)
@@ -54,6 +54,23 @@ describe('rankStarGrowth', () => {
     const refs = [ref(3, 'z', repo(3, 'o/z')), ref(2, 'y', repo(2, 'o/y')), ref(1, 'x', repo(1, 'o/x'))]
     const series = new Map([[1, week(100, 110)], [2, week(10, 20)], [3, week(10, 20)]])
     expect(rankStarGrowth(refs, series, asOf, 2).map((m) => m.fullName)).toEqual(['o/y', 'o/z'])
+  })
+})
+
+describe('ranking over a chosen window', () => {
+  const created = (day: string) => repo(1, 'o/new', { githubCreatedAt: `${day}T00:00:00Z` })
+  const today: Point[] = [{ date: asOf, value: 40 }]
+  it('counts something created inside the window from 0, and still skips an older one without a baseline', () => {
+    const growthFor = (day: string) => rankStarGrowth([ref(1, 'n', created(day))], new Map([[1, today]]), asOf, 10, 30)[0]?.growth.delta
+    expect(growthFor('2026-10-01')).toBe(40)
+    expect(growthFor('2026-01-01')).toBeUndefined()
+  })
+  it('keeps the weekly ranking unchanged: no baseline, no entry', () => {
+    expect(rankStarGrowth([ref(1, 'n', created('2026-10-15'))], new Map([[1, today]]), asOf)).toEqual([])
+  })
+  it('dates a monorepo package by its first npm publish, not by the repository', () => {
+    const r = ref(1, 'pkg', repo(1, 'o/mono'), { firstPublish: '2026-10-10T00:00:00Z' })
+    expect(rankDownloadGrowth([r], new Map([[1, today]]), asOf, 10, 30)[0].growth.delta).toBe(40)
   })
 })
 

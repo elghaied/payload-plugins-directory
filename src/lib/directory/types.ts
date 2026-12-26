@@ -15,7 +15,12 @@ export type PluginSummary = {
   forks: number
   openIssues: number
   lastUpdate: string
+  /** GitHub repository creation; shared by every plugin of a monorepo. */
   createdAt: string
+  /** UTC day of the first npm publish; absent when the plugin is not on npm. */
+  firstPublish?: string
+  /** UTC day of the latest npm release; absent when the plugin is not on npm. */
+  lastPublish?: string
   topics: string[]
   isOfficial: boolean
   payloadMajors: PayloadMajor[]
@@ -58,6 +63,7 @@ export type PluginDetail = PluginSummary & {
     latestVersion?: string | null
     unpackedSize?: number | null
     lastPublish?: string | null
+    firstPublish?: string | null
     dependencyCount?: number | null
     prereleasePayloadRange?: string | null
   }

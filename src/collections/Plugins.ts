@@ -113,6 +113,7 @@ export const Plugins: CollectionConfig = {
         { name: 'latestVersion', type: 'text' },
         { name: 'unpackedSize', type: 'number' },
         { name: 'lastPublish', type: 'date' },
+        { name: 'firstPublish', type: 'date', admin: { readOnly: true, description: 'When the package first appeared on npm (written by sync).' } },
         { name: 'dependencyCount', type: 'number' },
         {
           name: 'prereleasePayloadRange',

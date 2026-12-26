@@ -27,6 +27,7 @@ import * as migration_20261022_015319_template_discovery from './20261022_015319
 import * as migration_20261022_031335_repository_homepage from './20261022_031335_repository_homepage';
 import * as migration_20261122_173942_npm_prerelease_payload_range from './20261122_173942_npm_prerelease_payload_range';
 import * as migration_20261205_153304_snapshot_forks_nullable from './20261205_153304_snapshot_forks_nullable';
+import * as migration_20261226_073532_npm_first_publish from './20261226_073532_npm_first_publish';
 
 export const migrations = [
   {
@@ -172,6 +173,11 @@ export const migrations = [
   {
     up: migration_20261205_153304_snapshot_forks_nullable.up,
     down: migration_20261205_153304_snapshot_forks_nullable.down,
-    name: '20261205_153304_snapshot_forks_nullable'
+    name: '20261205_153304_snapshot_forks_nullable',
+  },
+  {
+    up: migration_20261226_073532_npm_first_publish.up,
+    down: migration_20261226_073532_npm_first_publish.down,
+    name: '20261226_073532_npm_first_publish'
   },
 ];

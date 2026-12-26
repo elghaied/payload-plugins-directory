@@ -2,18 +2,8 @@
 
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { addDays, type Day } from '@/lib/trends/days'
+import { DEFAULT_TREND_RANGE, TREND_RANGES, type TrendRangeKey } from '@/lib/trends/ranges'
 import { cn } from '@/lib/utils'
-
-/** `days: null` = everything the page loaded (CHART_HISTORY_DAYS). */
-export const TREND_RANGES = [
-  { key: '7d', label: '1W', title: 'Last 7 days', days: 7 },
-  { key: '30d', label: '1M', title: 'Last 30 days', days: 30 },
-  { key: '90d', label: '3M', title: 'Last 90 days', days: 90 },
-  { key: '1y', label: '1Y', title: 'Last year', days: 365 },
-  { key: 'max', label: 'Max', title: 'All history', days: null },
-] as const
-export type TrendRangeKey = (typeof TREND_RANGES)[number]['key']
-export const DEFAULT_TREND_RANGE: TrendRangeKey = '90d'
 
 type RangeState = { range: TrendRangeKey; setRange: (r: TrendRangeKey) => void; asOf: Day | null }
 // Outside a provider (tests, other pages) charts show everything they are given.
@@ -33,6 +23,11 @@ export function useTrendSince(): Day | null {
 export function TrendRangeProvider({ asOf, children }: { asOf: Day | null; children?: ReactNode }) {
   const [range, setRange] = useState<TrendRangeKey>(DEFAULT_TREND_RANGE)
   return <RangeContext.Provider value={{ range, setRange, asOf }}>{children}</RangeContext.Provider>
+}
+
+/** Shows the panel of the selected range. The panels are rendered on the server, one per range. */
+export function TrendRangePanel({ panels }: { panels: Record<TrendRangeKey, ReactNode> }) {
+  return panels[useContext(RangeContext).range]
 }
 
 export function TrendRangePicker({ className }: { className?: string }) {

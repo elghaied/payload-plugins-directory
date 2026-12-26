@@ -25,7 +25,7 @@ export type NpmStatsResult = {
 
 const BATCH = 10
 type StoredNpm = NonNullable<Plugin['npm']>
-const EMPTY_NPM: StoredNpm = { weeklyDownloads: null, monthlyDownloads: null, latestVersion: null, unpackedSize: null, lastPublish: null, dependencyCount: null, prereleasePayloadRange: null }
+const EMPTY_NPM: StoredNpm = { weeklyDownloads: null, monthlyDownloads: null, latestVersion: null, unpackedSize: null, lastPublish: null, firstPublish: null, dependencyCount: null, prereleasePayloadRange: null }
 
 const key = (p: { packageName?: string | null }) => (p.packageName ?? '').toLowerCase()
 
@@ -37,6 +37,7 @@ function toStoredNpm(info: NpmPackageInfo): StoredNpm {
     latestVersion: d.latestVersion,
     unpackedSize: d.unpackedSize,
     lastPublish: d.lastPublish || null,
+    firstPublish: d.firstPublish,
     dependencyCount: d.dependencyCount,
     prereleasePayloadRange: d.prereleasePayloadRange,
   }
@@ -50,7 +51,8 @@ function sameNpm(a: Plugin['npm'], b: StoredNpm): boolean {
     (a?.unpackedSize ?? null) === (b.unpackedSize ?? null) &&
     (a?.dependencyCount ?? null) === (b.dependencyCount ?? null) &&
     (a?.prereleasePayloadRange ?? null) === (b.prereleasePayloadRange ?? null) &&
-    ((a?.lastPublish ?? null) === (b.lastPublish ?? null) || sameInstant(a?.lastPublish, b.lastPublish))
+    ((a?.lastPublish ?? null) === (b.lastPublish ?? null) || sameInstant(a?.lastPublish, b.lastPublish)) &&
+    ((a?.firstPublish ?? null) === (b.firstPublish ?? null) || sameInstant(a?.firstPublish, b.firstPublish))
   )
 }
 

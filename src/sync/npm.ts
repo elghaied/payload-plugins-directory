@@ -162,6 +162,7 @@ export function createNpmClient(opts: { fetch: FetchFn; now?: () => Date }): Npm
           latestVersion: latest,
           unpackedSize: version?.dist?.unpackedSize ?? null,
           lastPublish: meta.time?.[latest] ?? '',
+          firstPublish: meta.time?.created ?? null,
           dependencyCount: Object.keys(version?.dependencies ?? {}).length,
           prereleasePayloadRange: prereleasePayloadRange(meta, latest),
         },

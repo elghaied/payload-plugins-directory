@@ -3,8 +3,12 @@ import { OG_IMAGES } from "@/lib/siteOg";
 import { getDirectoryMeta, getPluginSummaries } from "@/lib/directory/queries";
 import { Metadata } from "next";
 import { TrendChart } from "@/components/trends/TrendChart";
+import { GrowthDetails, GrowthTiles } from "@/components/trends/GrowthPanel";
+import { TrendRangePanel, TrendRangePicker, TrendRangeProvider } from "@/components/trends/TrendRange";
+import { getTemplateSummaries } from "@/lib/templates/queries";
+import { additionsByRange, additionsByYear } from "@/lib/trends/additions";
 import { daysBetween, formatDay, utcToday } from "@/lib/trends/days";
-import { TrendRangePicker, TrendRangeProvider } from "@/components/trends/TrendRange";
+import { perRange } from "@/lib/trends/ranges";
 import { getEcosystemGrowth } from "@/lib/trends/queries";
 import type { EcosystemGrowth } from "@/lib/trends/types";
 
@@ -80,13 +84,18 @@ async function loadGrowth(): Promise<EcosystemGrowth | null> {
 }
 
 export default async function StatsPage() {
-  const [plugins, meta, growth] = await Promise.all([getPluginSummaries(), getDirectoryMeta(), loadGrowth()]);
+  const [plugins, templates, meta, growth] = await Promise.all([
+    getPluginSummaries(), getTemplateSummaries(), getDirectoryMeta(), loadGrowth(),
+  ]);
+  // One end day for every range: the latest snapshot, like the charts.
+  const asOf = growth?.lastSnapshotDay ?? utcToday();
+  const additions = additionsByRange(plugins, templates, asOf);
+  const years = additionsByYear(plugins, templates, asOf);
   const stats = computeStats(plugins);
   const adoption = versionAdoption(plugins);
   const staleGrowth = growth?.lastSnapshotDay != null && daysBetween(growth.lastSnapshotDay, utcToday()) > 2;
 
   const maxLicense = stats.licenseDistribution[0]?.[1] || 1;
-  const maxMonth = Math.max(...stats.months.map((m) => m.count), 1);
 
   const maxSizeBucket = Math.max(...Object.values(stats.sizeDistribution), 1);
   const maxHealthBucket = Math.max(...Object.values(stats.healthDistribution), 1);
@@ -128,15 +137,18 @@ export default async function StatsPage() {
 
         {/* Ecosystem growth (snapshots) */}
         <section aria-labelledby="growth-heading" className="bg-card border rounded-lg p-4 sm:p-5 mb-8 sm:mb-10">
-          <TrendRangeProvider asOf={growth?.lastSnapshotDay ?? null}>
+          <TrendRangeProvider asOf={asOf}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="growth-heading" className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
               Ecosystem Growth
             </h2>
-            {growth && <TrendRangePicker />}
+            <TrendRangePicker />
+          </div>
+          <div className="mt-4">
+            <TrendRangePanel panels={perRange(({ key, days }) => <GrowthTiles additions={additions[key]} days={days} growth={growth} />)} />
           </div>
           {growth ? (
-            <div className="grid gap-6 md:grid-cols-2 mt-4">
+            <div className="grid gap-6 md:grid-cols-2 mt-6">
               <TrendChart
                 title="Total GitHub stars"
                 metric="Total stars"
@@ -157,6 +169,13 @@ export default async function StatsPage() {
           ) : (
             <p className="mt-4 text-sm text-muted-foreground">Growth data is unavailable right now.</p>
           )}
+          <div className="mt-8">
+            <TrendRangePanel panels={perRange(({ key }) => <GrowthDetails additions={additions[key]} movers={growth?.movers[key] ?? null} />)} />
+          </div>
+          <p className="mt-6 text-xs text-muted-foreground">
+            New plugins are dated by their first npm publish, or by their repository when they are not on npm; templates by
+            their repository. Only plugins and templates listed today are counted.
+          </p>
           {staleGrowth && growth?.lastSnapshotDay && (
             <p className="mt-2 text-xs text-muted-foreground">Data as of {formatDay(growth.lastSnapshotDay, true)}</p>
           )}
@@ -164,6 +183,31 @@ export default async function StatsPage() {
         </section>
 
         <div className="grid gap-4 sm:gap-8 md:grid-cols-2 [&>section]:min-w-0">
+          {/* Year by year */}
+          <section className="bg-card border rounded-lg p-4 sm:p-5 md:col-span-2">
+            <h2 className="text-sm font-semibold mb-4 uppercase tracking-wider text-muted-foreground">Year by Year</h2>
+            <table className="w-full text-right text-xs sm:text-sm tabular-nums">
+              <thead className="text-muted-foreground">
+                <tr>
+                  <th scope="col" className="pb-2 text-left font-medium">Year</th>
+                  <th scope="col" className="pb-2 font-medium">New plugins</th>
+                  <th scope="col" className="pb-2 font-medium">New templates</th>
+                  <th scope="col" className="pb-2 font-medium">New authors</th>
+                </tr>
+              </thead>
+              <tbody>
+                {years.map((y) => (
+                  <tr key={y.year} className="border-t">
+                    <th scope="row" className="py-2 text-left font-medium">{y.year}</th>
+                    <td>{y.plugins.toLocaleString("en-US")}</td>
+                    <td>{y.templates.toLocaleString("en-US")}</td>
+                    <td>{y.authors.toLocaleString("en-US")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+
           {/* Most downloaded */}
           {stats.mostDownloaded.length > 0 && (
             <section className="bg-card border rounded-lg p-4 sm:p-5">
@@ -346,34 +390,6 @@ export default async function StatsPage() {
                   <span className="text-xs sm:text-sm flex-1 truncate">{author.name}</span>
                   <span className="text-xs sm:text-sm font-medium whitespace-nowrap">
                     {author.count} plugin{author.count !== 1 ? "s" : ""}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Growth over time */}
-          <section className="bg-card border rounded-lg p-4 sm:p-5 md:col-span-2">
-            <h2 className="text-sm font-semibold mb-4 uppercase tracking-wider text-muted-foreground">
-              New Plugins (Last 12 Months)
-            </h2>
-            <div className="flex items-end gap-1 sm:gap-1.5 h-32 sm:h-40">
-              {stats.months.map((month) => (
-                <div
-                  key={month.label}
-                  className="flex-1 flex flex-col items-center justify-end h-full min-w-0"
-                >
-                  <span className="text-[8px] sm:text-[10px] text-muted-foreground mb-1">
-                    {month.count > 0 ? month.count : ""}
-                  </span>
-                  <div
-                    className="w-full bg-primary/60 rounded-t transition-all"
-                    style={{
-                      height: `${Math.max((month.count / maxMonth) * 100, month.count > 0 ? 4 : 0)}%`,
-                    }}
-                  />
-                  <span className="text-[7px] sm:text-[9px] text-muted-foreground mt-1 sm:mt-1.5 rotate-[-45deg] origin-top-left whitespace-nowrap">
-                    {month.label}
                   </span>
                 </div>
               ))}

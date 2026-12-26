@@ -4,11 +4,12 @@ import config from '@payload-config'
 import { and, gte, inArray, isNotNull, sql } from '@payloadcms/db-postgres/drizzle'
 import { pluginSnapshots, repositorySnapshots } from '@/db/snapshots'
 import { LIST_TAG, pluginTag, SNAPSHOT_TAGS } from '@/lib/cacheTags'
-import { addDays, asDay, utcToday, type Day } from './days'
+import { addDays, asDay, daysBetween, utcToday, type Day } from './days'
 import {
   BASELINE_TOLERANCE_DAYS, coverage, ecosystemSeries, groupSeries, growthOverWindow, CHART_HISTORY_DAYS, HISTORY_DAYS, TREND_WINDOW_DAYS, type Point,
 } from './growth'
 import { newThisMonth, rankDownloadGrowth, rankStarGrowth, recentlyUpdated } from './rank'
+import { perRange, TREND_RANGES } from './ranges'
 import { toListedRef } from './refs'
 import type { EcosystemGrowth, ListedPluginRef, PluginTrends, TrendingData } from './types'
 
@@ -38,7 +39,7 @@ export const getListedPluginRefs = unstable_cache(
       depth: 1,
       limit: 0,
       pagination: false,
-      select: { slug: true, name: true, isOfficial: true, firstSeenAt: true, repository: true },
+      select: { slug: true, name: true, isOfficial: true, firstSeenAt: true, npm: { firstPublish: true }, repository: true },
       populate: { repositories: { fullName: true, owner: true, ownerAvatar: true, pushedAt: true, githubCreatedAt: true } },
     })
     return res.docs.map((doc) => toListedRef(doc as never))
@@ -89,23 +90,24 @@ async function hasDownloadSnapshots(pluginIds: number[]): Promise<boolean> {
   return rows.length > 0
 }
 
-async function starRows(repoIds: number[], since: Day) {
-  if (repoIds.length === 0) return []
+/** `days`: every day since a day, or exactly the listed days. */
+async function starRows(repoIds: number[], days: Day | Day[]) {
+  if (repoIds.length === 0 || days.length === 0) return []
   return (await db())
     .select({ id: repositorySnapshots.repositoryId, date: repositorySnapshots.date, value: repositorySnapshots.stars })
     .from(repositorySnapshots)
-    .where(and(inArray(repositorySnapshots.repositoryId, repoIds), gte(repositorySnapshots.date, since)))
+    .where(and(inArray(repositorySnapshots.repositoryId, repoIds), Array.isArray(days) ? inArray(repositorySnapshots.date, days) : gte(repositorySnapshots.date, days)))
 }
 
-async function downloadRows(pluginIds: number[], since: Day) {
-  if (pluginIds.length === 0) return []
+async function downloadRows(pluginIds: number[], days: Day | Day[]) {
+  if (pluginIds.length === 0 || days.length === 0) return []
   return (await db())
     .select({ id: pluginSnapshots.pluginId, date: pluginSnapshots.date, value: pluginSnapshots.weeklyDownloads })
     .from(pluginSnapshots)
     .where(
       and(
         inArray(pluginSnapshots.pluginId, pluginIds),
-        gte(pluginSnapshots.date, since),
+        Array.isArray(days) ? inArray(pluginSnapshots.date, days) : gte(pluginSnapshots.date, days),
         isNotNull(pluginSnapshots.weeklyDownloads),
       ),
     )
@@ -180,6 +182,20 @@ export async function getPluginTrends(slug: string): Promise<PluginTrends | null
   )()
 }
 
+/** Days each range looks back from the series' last day, never past its first; null = nothing to compare. */
+function windows(series: Point[]) {
+  const last = series.at(-1)?.date
+  const history = last ? daysBetween(series[0].date, last) : 0
+  return perRange(({ days }) => (last && history > 0 ? { asOf: last, days: Math.min(days ?? history, history) } : null))
+}
+
+/** Only the days being compared: the last one, and each range's baseline with its tolerance. */
+const comparedDays = (w: ReturnType<typeof windows>): Day[] =>
+  [...new Set(TREND_RANGES.flatMap(({ key }) => {
+    const range = w[key]
+    return range ? [range.asOf, ...Array.from({ length: BASELINE_TOLERANCE_DAYS + 1 }, (_, i) => addDays(range.asOf, -(range.days + i)))] : []
+  }))]
+
 export const getEcosystemGrowth = unstable_cache(
   async (): Promise<EcosystemGrowth> => {
     const refs = await getListedPluginRefs()
@@ -224,7 +240,15 @@ export const getEcosystemGrowth = unstable_cache(
     ])
     const stars = ecosystemSeries(starTotals)
     const downloads = ecosystemSeries(downloadTotals)
+    const [starWindows, downloadWindows] = [windows(stars), windows(downloads)]
+    const [starSeries, downloadSeries] = (
+      await Promise.all([starRows(repoIds, comparedDays(starWindows)), downloadRows(pluginIds, comparedDays(downloadWindows))])
+    ).map(groupSeries)
     return {
+      movers: perRange(({ key }) => ({
+        stars: rankStarGrowth(refs, starSeries, starWindows[key]?.asOf ?? null, 10, starWindows[key]?.days),
+        downloads: rankDownloadGrowth(refs, downloadSeries, downloadWindows[key]?.asOf ?? null, 10, downloadWindows[key]?.days),
+      })),
       stars,
       downloads,
       lastSnapshotDay: later(stars.at(-1)?.date ?? null, downloads.at(-1)?.date ?? null),

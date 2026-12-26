@@ -61,6 +61,9 @@ export function toSummary(doc: Plugin): PluginSummary {
     openIssues: repo.openIssues ?? 0,
     lastUpdate: repo.pushedAt ?? '',
     createdAt: repo.githubCreatedAt ?? '',
+    // Days, not timestamps: every summary is sent to the home page.
+    ...(doc.npm?.firstPublish ? { firstPublish: doc.npm.firstPublish.slice(0, 10) } : {}),
+    ...(doc.npm?.lastPublish ? { lastPublish: doc.npm.lastPublish.slice(0, 10) } : {}),
     topics: repo.topics ?? [],
     isOfficial: Boolean(doc.isOfficial),
     payloadMajors: majors.length ? majors : ['unknown'],

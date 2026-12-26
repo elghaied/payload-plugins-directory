@@ -50,7 +50,7 @@ export const searchResult = (items: GitHubRepo[], over: Record<string, unknown> 
 /** Registry document + both download endpoints for one package (shapes from the public npm APIs). */
 export function npmRoutes(
   name: string,
-  o: { version?: string; weekly?: number; monthly?: number; repositoryUrl?: string; deps?: Record<string, string>; published?: string; size?: number } = {},
+  o: { version?: string; weekly?: number; monthly?: number; repositoryUrl?: string; deps?: Record<string, string>; published?: string; created?: string; size?: number } = {},
 ): Record<string, FakeRoute> {
   const id = encodeURIComponent(name)
   const version = o.version ?? '1.2.0'
@@ -58,7 +58,7 @@ export function npmRoutes(
     [`${REGISTRY}/${id}`]: json({
       name,
       'dist-tags': { latest: version },
-      time: { [version]: o.published ?? '2026-10-10T00:00:00.000Z' },
+      time: { created: o.created ?? '2025-03-01T00:00:00.000Z', [version]: o.published ?? '2026-10-10T00:00:00.000Z' },
       versions: {
         [version]: {
           dependencies: o.deps ?? {},

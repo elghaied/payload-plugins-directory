@@ -7,6 +7,7 @@ import { mapLegacy, type LegacyPluginsData } from '@/lib/seed/mapLegacy'
 import { seedDirectory } from '@/cli/seed'
 import { addDays, utcToday } from '@/lib/trends/days'
 import { CHART_HISTORY_DAYS } from '@/lib/trends/growth'
+import { perRange } from '@/lib/trends/ranges'
 
 const cacheKeys = vi.hoisted(() => [] as string[][])
 const cacheOptions = vi.hoisted(() => new Map<string, { tags?: string[]; revalidate?: number }>())
@@ -97,6 +98,7 @@ describe('trend queries', () => {
     expect(enchants?.plugins.map((p) => p.slug)).toEqual(['684372049-better-localized-fields'])
     expect(data.lastSnapshotDay).toBeNull()
     expect(await getEcosystemGrowth()).toEqual({
+      movers: perRange(() => ({ stars: [], downloads: [] })),
       stars: [], downloads: [], lastSnapshotDay: null, outdated: { stars: false, downloads: false },
     })
     expect(await getPluginTrends('official-plugin-seo')).toEqual({
@@ -139,6 +141,16 @@ describe('trend queries', () => {
     expect(growth.stars).toHaveLength(8)
     expect(growth.stars.at(-1)).toEqual({ date: today, value: 45070 + 307 })
     expect(growth.downloads.at(-1)).toEqual({ date: today, value: 50700 })
+  })
+
+  it('ranks movers per range from listed plugins only; a range longer than the history compares with the first snapshot', async () => {
+    await seedWeek()
+    const { getEcosystemGrowth } = await queries()
+    const { movers } = await getEcosystemGrowth()
+    for (const range of ['7d', '1y', 'max'] as const) {
+      expect(movers[range].stars.map((m) => [m.fullName, m.growth.delta])).toEqual([['payloadcms/payload', 70], ['r1tsuu/payload-enchants', 7]])
+      expect(movers[range].downloads.map((m) => [m.slug, m.growth.delta])).toEqual([['official-plugin-form-builder', 700]])
+    }
   })
 
   it('returns per-plugin trends for listed plugins only, as UTC day strings, without caching misses', async () => {

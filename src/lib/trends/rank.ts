@@ -1,5 +1,5 @@
 import { daysBetween, utcDay, type Day } from './days'
-import { growthOverWindow, type Growth, type Point } from './growth'
+import { growthOverWindow, growthSinceCreation, type Growth, type Point } from './growth'
 import type { DownloadMover, ListedPluginRef, NewPlugin, PluginLink, RecentRepo, StarMover } from './types'
 
 /** Fastest-growing lists ignore +1 noise: a mover needs at least this many new stars / downloads. */
@@ -30,19 +30,25 @@ function groupByRepository(refs: ListedPluginRef[]): Map<number, ListedPluginRef
 
 const links = (refs: ListedPluginRef[]): PluginLink[] => refs.map((r) => ({ slug: r.slug, name: r.name }))
 
+/** With `windowDays`, things created inside that window count from 0; without it, the weekly ranking skips them. */
+const growthOf = (series: Point[] | undefined, asOf: Day, createdAt: string | null, windowDays?: number): Growth | null =>
+  growthOverWindow(series ?? [], asOf, windowDays) ??
+  (windowDays === undefined ? null : growthSinceCreation(series ?? [], asOf, windowDays, createdAt))
+
 /** Only repositories that back at least one listed plugin can appear (refs are the visibility filter). */
 export function rankStarGrowth(
   refs: ListedPluginRef[],
   seriesByRepo: Map<number, Point[]>,
   asOf: Day | null,
   limit = 10,
+  windowDays?: number,
 ): StarMover[] {
   if (!asOf) return []
   const out: StarMover[] = []
   for (const [repositoryId, plugins] of groupByRepository(refs)) {
-    const growth = growthOverWindow(seriesByRepo.get(repositoryId) ?? [], asOf)
-    if (!growth || growth.delta < MIN_GROWTH_DELTA) continue
     const repo = plugins[0].repository
+    const growth = growthOf(seriesByRepo.get(repositoryId), asOf, repo.githubCreatedAt, windowDays)
+    if (!growth || growth.delta < MIN_GROWTH_DELTA) continue
     out.push({ repositoryId, fullName: repo.fullName, owner: repo.owner, ownerAvatar: repo.ownerAvatar, plugins: links(plugins), growth })
   }
   return out.sort((a, b) => compareGrowth(a.growth, b.growth, a.fullName, b.fullName) || cmp(a.plugins[0].slug, b.plugins[0].slug)).slice(0, limit)
@@ -53,11 +59,12 @@ export function rankDownloadGrowth(
   seriesByPlugin: Map<number, Point[]>,
   asOf: Day | null,
   limit = 10,
+  windowDays?: number,
 ): DownloadMover[] {
   if (!asOf) return []
   const out: DownloadMover[] = []
   for (const ref of refs) {
-    const growth = growthOverWindow(seriesByPlugin.get(ref.id) ?? [], asOf)
+    const growth = growthOf(seriesByPlugin.get(ref.id), asOf, ref.firstPublish ?? ref.repository.githubCreatedAt, windowDays)
     if (!growth || growth.delta < MIN_GROWTH_DELTA) continue
     out.push({
       pluginId: ref.id, slug: ref.slug, name: ref.name,

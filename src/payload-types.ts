@@ -342,6 +342,10 @@ export interface Plugin {
     latestVersion?: string | null;
     unpackedSize?: number | null;
     lastPublish?: string | null;
+    /**
+     * When the package first appeared on npm (written by sync).
+     */
+    firstPublish?: string | null;
     dependencyCount?: number | null;
     /**
      * Payload range of a newer prerelease on npm (e.g. the `next` tag); its major is listed too.
@@ -1196,6 +1200,7 @@ export interface PluginsSelect<T extends boolean = true> {
         latestVersion?: T;
         unpackedSize?: T;
         lastPublish?: T;
+        firstPublish?: T;
         dependencyCount?: T;
         prereleasePayloadRange?: T;
       };

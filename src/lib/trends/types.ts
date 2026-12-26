@@ -1,5 +1,6 @@
 import type { Day } from './days'
 import type { Coverage, Growth, Point } from './growth'
+import type { TrendRangeKey } from './ranges'
 
 /** A plugin the public may see (read via access control), with the repository facts trends need. */
 export type ListedPluginRef = {
@@ -8,6 +9,7 @@ export type ListedPluginRef = {
   name: string
   isOfficial: boolean
   firstSeenAt: string | null
+  firstPublish: string | null
   repository: {
     id: number
     fullName: string
@@ -81,6 +83,8 @@ export type PluginTrends = {
 }
 
 export type EcosystemGrowth = {
+  /** Biggest gains per range; a range longer than the history compares with the first snapshot. */
+  movers: Record<TrendRangeKey, { stars: StarMover[]; downloads: DownloadMover[] }>
   stars: Point[]
   downloads: Point[]
   /** Latest day present in either series; null when both are empty. */

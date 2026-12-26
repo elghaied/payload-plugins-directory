@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  buildCategoryOptions, buildTagOptions, categoryPageData, matchesCategory, matchesTag, rankForCategory, resolveCategoryParam, resolveTagParam, UNCATEGORIZED,
+  buildCategoryOptions, buildTagOptions, categoryPageData, matchesCategory, matchesTag, rankForCategory, resolveCategoryParam, resolveTagParam, sortRecentlyUpdated, UNCATEGORIZED,
 } from '@/lib/directory/filters'
 import type { PluginSummary } from '@/lib/directory/types'
 import { categoryFilterHref, categoryHref, tagHref } from '@/lib/taxonomy/links'
@@ -19,6 +19,19 @@ const plugins = [
   p('c', { categoryPath: 'storage-media/media-management', healthScore: 90 }),
   p('d'),
 ]
+
+describe('sortRecentlyUpdated', () => {
+  const at = (slug: string, repositoryUrl: string, lastUpdate: string, lastPublish?: string) => p(slug, { repositoryUrl, lastUpdate, lastPublish })
+  it('shows the latest release of each repository before any second plugin of one', () => {
+    const list = [
+      at('mono-old', 'mono', '2026-12-26', '2026-12-01'), at('mono-new', 'mono', '2026-12-26', '2026-12-24'), at('mono-unreleased', 'mono', '2026-12-26'),
+      at('solo', 'solo', '2026-12-20', '2026-12-19'), at('duo-a', 'duo', '2026-12-25', '2026-11-02'), at('duo-b', 'duo', '2026-12-25', '2026-11-01'),
+      at('no-date', 'x', ''),
+    ]
+    expect(sortRecentlyUpdated(list).map((x) => x.slug)).toEqual(['mono-new', 'duo-a', 'solo', 'no-date', 'mono-old', 'duo-b', 'mono-unreleased'])
+    expect(list[0].slug).toBe('mono-old') // the input is not reordered
+  })
+})
 
 describe('home filters', () => {
   const options = buildCategoryOptions(nodes, plugins)
