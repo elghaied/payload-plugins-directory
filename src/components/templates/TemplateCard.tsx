@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { OfficialBadge } from "@/components/Page";
 import { Badge } from "@/components/ui/badge";
 import { formatRelativeTime, versionColors } from "@/lib/formatters";
 import { stackLabel } from "@/lib/templates/stack";
@@ -19,8 +20,8 @@ export function TemplateCard({ template }: { template: TemplateSummary }) {
     if (el && el.complete && el.naturalWidth === 0) setFailedSrc(image.src);
   }, [image.src]);
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm">
-      <div className="aspect-[16/10] w-full overflow-hidden bg-muted">
+    <article className="flex min-w-0 flex-col">
+      <div className="aspect-[2/1] w-full overflow-hidden rounded-lg border border-foreground/15 bg-muted">
         {image.panel ? (
           <TemplatePanel name={template.name} stack={template.stack} />
         ) : failed ? (
@@ -42,23 +43,18 @@ export function TemplateCard({ template }: { template: TemplateSummary }) {
           loading="lazy"
           decoding="async"
           {...(image.local ? {} : { referrerPolicy: "no-referrer" as const })}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover object-top"
         />
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-4">
+      <div className="flex flex-1 flex-col gap-3 pt-4">
         <div className="flex items-center gap-2">
-          <h3 className="min-w-0 truncate text-base font-semibold">{template.name}</h3>
+          <h3 className="min-w-0 truncate text-xl font-semibold tracking-tight">{template.name}</h3>
           {template.isOfficial && (
-            <Badge
-              variant="outline"
-              className="shrink-0 border-[var(--brand-amber)] text-[var(--brand-amber)]"
-            >
-              Official
-            </Badge>
+            <OfficialBadge />
           )}
         </div>
-        <p className="line-clamp-2 text-sm text-muted-foreground">{template.tagline}</p>
+        <p className="line-clamp-2 text-[0.9375rem] leading-snug text-muted-foreground">{template.tagline}</p>
         <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
           {!template.isOfficial && template.stars !== null && (
             <span className="inline-flex items-center gap-1">
@@ -72,7 +68,7 @@ export function TemplateCard({ template }: { template: TemplateSummary }) {
             </Badge>
           ))}
           <Badge variant="outline">{stackLabel(template.stack)}</Badge>
-          <span>Updated {formatRelativeTime(template.lastUpdate)}</span>
+          <span>Updated {formatRelativeTime(template.lastUpdate).toLowerCase()}</span>
         </div>
         <div className="flex flex-wrap gap-2">
           {template.demoUrl && (
@@ -89,7 +85,7 @@ export function TemplateCard({ template }: { template: TemplateSummary }) {
             href={`/templates/${template.slug}`}
             className={
               template.demoUrl
-                ? "inline-flex h-9 items-center rounded-md border px-3 text-sm font-medium hover:bg-accent"
+                ? "inline-flex h-9 items-center rounded-md border border-foreground/25 px-3 text-sm font-medium hover:bg-accent"
                 : "inline-flex h-9 items-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
             }
           >

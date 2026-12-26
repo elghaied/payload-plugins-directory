@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { ArrowLeft } from 'lucide-react'
-import { Card, CardContent } from '@/components/ui/card'
+import { Page, PageHeader } from '@/components/Page'
 import { requireMaintainer } from '@/lib/auth/current'
 import { relationId } from '@/lib/relationId'
 import { ClaimForm } from './ClaimForm'
@@ -30,19 +30,16 @@ export default async function ClaimPage({ params }: { params: Promise<{ slug: st
   const alreadyMaintainer = (plugin.maintainers ?? []).map(relationId).includes(maintainer.id)
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-secondary/20">
-      <div className="container mx-auto max-w-2xl px-4 py-8">
-        <Link href={`/plugins/${encodeURIComponent(plugin.slug)}`} className="mb-8 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+    <Page>
+        <Link href={`/plugins/${encodeURIComponent(plugin.slug)}`} className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
           <ArrowLeft className="h-4 w-4" />
           Back to {plugin.name}
         </Link>
-        <h1 className="text-2xl md:text-3xl font-bold tracking-tight break-words">Claim {plugin.name}</h1>
-        <p className="mt-2 text-muted-foreground break-words">
+        <PageHeader title={<>Claim {plugin.name}</>} intro={<>
           Signed in as <span className="font-medium text-foreground">@{maintainer.login}</span>. We check your GitHub account against the
           repository. If we can confirm you own it, you are added right away; otherwise an admin reviews your claim.
-        </p>
-        <Card className="mt-6">
-          <CardContent className="p-6">
+        </>} />
+        <div className="max-w-2xl">
             {alreadyMaintainer ? (
               <p className="text-sm">
                 You already maintain this plugin. Edit it on <Link href="/me" className="underline">your page</Link>.
@@ -50,9 +47,7 @@ export default async function ClaimPage({ params }: { params: Promise<{ slug: st
             ) : (
               <ClaimForm slug={plugin.slug} />
             )}
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+        </div>
+    </Page>
   )
 }

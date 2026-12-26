@@ -13,19 +13,15 @@ export function TemplatePanel({ name, stack, className }: { name: string; stack:
       aria-label={`${name}, an official ${stackLabel(stack)} template`}
       data-template-panel=""
       className={cn(
-        "relative flex h-full w-full flex-col justify-between overflow-hidden bg-foreground p-4 text-background sm:p-5",
+        "relative flex h-full w-full flex-col justify-between overflow-hidden bg-ink p-4 text-paper sm:p-5",
         className,
       )}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-10 -bottom-12 h-40 w-40 rounded-full bg-[var(--brand-amber)] opacity-25 blur-2xl"
-      />
-      <BrandMark className="h-6 w-6 text-background" />
+      <BrandMark className="h-6 w-6 text-paper [--brand-amber:#ffb224]" />
       <div className="relative min-w-0">
-        <p className="truncate text-lg font-semibold sm:text-xl">{name}</p>
-        <p className="mt-1 text-xs font-medium tracking-wide text-background/75 uppercase">
-          {stackLabel(stack)} · Official template
+        <p className="truncate text-2xl font-semibold tracking-tight sm:text-3xl">{name}</p>
+        <p className="mt-1 text-xs text-paper/75">
+          {stackLabel(stack)}, official template
         </p>
       </div>
     </div>

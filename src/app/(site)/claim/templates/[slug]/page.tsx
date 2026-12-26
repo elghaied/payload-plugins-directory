@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { ArrowLeft } from 'lucide-react'
-import { Card, CardContent } from '@/components/ui/card'
+import { Page, PageHeader } from '@/components/Page'
 import { requireMaintainer } from '@/lib/auth/current'
 import { relationId } from '@/lib/relationId'
 import { ClaimForm } from '../../[slug]/ClaimForm'
@@ -32,20 +32,17 @@ export default async function ClaimTemplatePage({ params }: { params: Promise<{ 
   const alreadyMaintainer = (template.maintainers ?? []).map(relationId).includes(maintainer.id)
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-secondary/20">
-      <div className="container mx-auto max-w-2xl px-4 py-8">
-        <Link href={`/templates/${encodeURIComponent(template.slug)}`} className="mb-8 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+    <Page>
+        <Link href={`/templates/${encodeURIComponent(template.slug)}`} className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
           <ArrowLeft className="h-4 w-4" />
           Back to {template.name}
         </Link>
-        <h1 className="text-2xl md:text-3xl font-bold tracking-tight break-words">Claim {template.name}</h1>
-        <p className="mt-2 text-muted-foreground break-words">
+        <PageHeader title={<>Claim {template.name}</>} intro={<>
           Signed in as <span className="font-medium text-foreground">@{maintainer.login}</span>. We check your GitHub account against the
           repository. If we can confirm you own it, you are added right away; otherwise an admin reviews your claim.
           {template.isOfficial && ' Official Payload templates are always reviewed by an admin.'}
-        </p>
-        <Card className="mt-6">
-          <CardContent className="p-6">
+        </>} />
+        <div className="max-w-2xl">
             {alreadyMaintainer ? (
               <p className="text-sm">
                 You already maintain this template. Edit it on <Link href="/me" className="underline">your page</Link>.
@@ -53,9 +50,7 @@ export default async function ClaimTemplatePage({ params }: { params: Promise<{ 
             ) : (
               <ClaimForm slug={template.slug} kind="template" />
             )}
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+        </div>
+    </Page>
   )
 }

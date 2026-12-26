@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Block, Page } from '@/components/Page'
 import { Card, CardContent } from '@/components/ui/card'
 import { requireMaintainer } from '@/lib/auth/current'
 import { formatDate } from '@/lib/formatters'
@@ -51,15 +52,14 @@ export default async function MePage() {
   const { plugins, templates, listings, claims, truncated } = await loadMeData(payload, maintainer)
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-secondary/20">
-      <div className="container mx-auto max-w-4xl px-4 py-8 space-y-10">
-        <header className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-3 min-w-0">
+    <Page className="space-y-14 sm:space-y-20">
+        <header className="flex flex-wrap items-end justify-between gap-6">
+          <div className="flex min-w-0 items-center gap-4 sm:gap-6">
             {/* eslint-disable-next-line @next/next/no-img-element -- external GitHub avatar, rendered at fixed size */}
-            {maintainer.avatarUrl && <img src={maintainer.avatarUrl} alt="" className="h-12 w-12 rounded-full ring-2 ring-border" />}
+            {maintainer.avatarUrl && <img src={maintainer.avatarUrl} alt="" className="h-16 w-16 rounded-full sm:h-24 sm:w-24" />}
             <div className="min-w-0">
-              <h1 className="text-2xl font-bold tracking-tight break-all">@{maintainer.login}</h1>
-              <p className="text-sm text-muted-foreground">Your plugins, templates, submissions and claims</p>
+              <h1 className="title-lg break-all">@{maintainer.login}</h1>
+              <p className="mt-2 text-muted-foreground">Your plugins, templates, submissions and claims</p>
             </div>
           </div>
           <div className="flex gap-2">
@@ -71,8 +71,7 @@ export default async function MePage() {
 
         {truncated && <p className="text-sm text-muted-foreground">Showing the latest 100.</p>}
 
-        <section>
-          <h2 className="text-lg font-semibold mb-3">Plugins you maintain</h2>
+        <Block title="Plugins you maintain">
           {plugins.length === 0 ? (
             <p className="text-sm text-muted-foreground">None yet. Use &quot;Claim this plugin&quot; on a plugin page.</p>
           ) : (
@@ -94,10 +93,9 @@ export default async function MePage() {
               })}
             </div>
           )}
-        </section>
+        </Block>
 
-        <section>
-          <h2 className="text-lg font-semibold mb-3">Templates you maintain</h2>
+        <Block title="Templates you maintain">
           {templates.length === 0 ? (
             <p className="text-sm text-muted-foreground">None yet. Use &quot;Claim this template&quot; on a template page.</p>
           ) : (
@@ -122,16 +120,15 @@ export default async function MePage() {
               ))}
             </div>
           )}
-        </section>
+        </Block>
 
-        <section>
-          <h2 className="text-lg font-semibold mb-3">Your submissions</h2>
+        <Block title="Your submissions">
           {listings.length === 0 ? (
             <p className="text-sm text-muted-foreground">No submissions.</p>
           ) : (
-            <ul className="divide-y rounded-lg border bg-card">
+            <ul className="divide-y divide-foreground/20">
               {listings.map((s) => (
-                <li key={s.id} className="flex items-center justify-between gap-3 p-3 text-sm flex-wrap">
+                <li key={s.id} className="flex items-center justify-between gap-3 py-3 text-sm flex-wrap">
                   <span className="font-mono break-all min-w-0">{s.url}</span>
                   <span className="flex items-center gap-3 flex-wrap">
                     <KindBadge kind={s.kind} />
@@ -146,16 +143,15 @@ export default async function MePage() {
               ))}
             </ul>
           )}
-        </section>
+        </Block>
 
-        <section>
-          <h2 className="text-lg font-semibold mb-3">Your claims</h2>
+        <Block title="Your claims">
           {claims.length === 0 ? (
             <p className="text-sm text-muted-foreground">No claims.</p>
           ) : (
-            <ul className="divide-y rounded-lg border bg-card">
+            <ul className="divide-y divide-foreground/20">
               {claims.map((s) => (
-                <li key={s.id} className="flex items-center justify-between gap-3 p-3 text-sm flex-wrap">
+                <li key={s.id} className="flex items-center justify-between gap-3 py-3 text-sm flex-wrap">
                   <span className="flex items-center gap-3 min-w-0">
                     <KindBadge kind={s.kind} />
                     {listingLink(s) ?? <span className="text-muted-foreground">Unavailable {s.kind === 'template' ? 'template' : 'plugin'}</span>}
@@ -168,8 +164,7 @@ export default async function MePage() {
               ))}
             </ul>
           )}
-        </section>
-      </div>
-    </div>
+        </Block>
+    </Page>
   )
 }

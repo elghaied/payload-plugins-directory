@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getCategoryIndex } from "@/lib/directory/taxonomy";
 import { UNCATEGORIZED } from "@/lib/directory/filters";
-import { categoryFilterHref, categoryHref } from "@/lib/taxonomy/links";
-import { CategoryBreadcrumbs } from "@/components/CategoryBreadcrumbs";
+import { categoryFilterHref, categoryHref, TEMPLATES_HOME_HREF } from "@/lib/taxonomy/links";
+import { Page, PageHeader } from "@/components/Page";
 
 export const dynamic = "force-dynamic";
 
@@ -19,27 +19,35 @@ export default async function CategoriesPage() {
   const topLevel = options.filter((o) => o.depth === 0);
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-5xl">
-      <CategoryBreadcrumbs trail={[]} />
-      <h1 className="text-2xl md:text-3xl font-bold tracking-tight mb-2">Categories</h1>
-      <p className="text-muted-foreground mb-8">Every listed plugin, grouped by what it does.</p>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <Page>
+      <PageHeader
+        title="Categories"
+        intro={
+          <>
+            Every listed plugin, grouped by what it does. Looking for a starter project?{" "}
+            <Link href={TEMPLATES_HOME_HREF} className="text-foreground underline underline-offset-4">See the templates</Link>.
+          </>
+        }
+      />
+      <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
         {topLevel.map((cat) => {
           const children = options.filter((o) => o.depth === 1 && o.path.startsWith(`${cat.path}/`));
           return (
-            <section key={cat.slug} className="rounded-lg border bg-card p-4">
-              <h2 className="font-semibold">
-                <Link href={categoryHref(cat.path)} className="hover:text-primary transition-colors">{cat.title}</Link>{" "}
-                <span className="text-xs font-normal text-muted-foreground">{cat.count}</span>
+            <section key={cat.slug} className="border-t-2 border-foreground pt-4">
+              <h2 className="title-md">
+                <Link href={categoryHref(cat.path)} className="flex items-baseline justify-between gap-4 underline-offset-4 hover:underline">
+                  {cat.title}
+                  <span className="font-medium tabular-nums tracking-normal text-muted-foreground">{cat.count}</span>
+                </Link>
               </h2>
               {children.length > 0 && (
-                <ul className="mt-2 space-y-1 text-sm">
+                <ul className="mt-3">
                   {children.map((child) => (
                     <li key={child.slug}>
-                      <Link href={categoryHref(child.path)} className="text-muted-foreground hover:text-foreground transition-colors">
+                      <Link href={categoryHref(child.path)} className="flex items-baseline justify-between gap-4 py-1.5 underline-offset-4 hover:underline">
                         {child.title}
-                      </Link>{" "}
-                      <span className="text-xs text-muted-foreground">({child.count})</span>
+                        <span className="text-sm tabular-nums text-muted-foreground">{child.count}</span>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -48,10 +56,10 @@ export default async function CategoriesPage() {
           );
         })}
       </div>
-      <p className="mt-8 text-sm text-muted-foreground">
+      <p className="mt-12 text-muted-foreground">
         Plugins not categorised yet are listed under{" "}
-        <Link href={categoryFilterHref(UNCATEGORIZED)} className="underline hover:text-foreground">Uncategorized</Link>.
+        <Link href={categoryFilterHref(UNCATEGORIZED)} className="text-foreground underline underline-offset-4">Uncategorized</Link>.
       </p>
-    </div>
+    </Page>
   );
 }

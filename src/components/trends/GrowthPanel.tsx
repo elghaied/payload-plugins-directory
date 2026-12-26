@@ -7,14 +7,14 @@ import type { EcosystemGrowth } from '@/lib/trends/types'
 import { downloadRow, starRow } from './moverRows'
 import { RankedList, type RankedRow } from './RankedList'
 
-const HEADING = 'text-xs font-medium text-muted-foreground'
+const HEADING = 'text-sm font-semibold'
 
 function Tile({ label, value, detail }: { label: string; value: string; detail?: string }) {
   return (
-    <div className="rounded-md border bg-background p-3">
-      <dt className={HEADING}>{label}</dt>
-      <dd className="mt-1 text-xl font-semibold tabular-nums sm:text-2xl">{value}</dd>
-      {detail && <dd className="mt-0.5 text-[10px] text-muted-foreground sm:text-xs">{detail}</dd>}
+    <div className="border-t border-foreground/20 pt-3">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="mt-1 text-3xl font-semibold tabular-nums tracking-tight sm:text-5xl">{value}</dd>
+      {detail && <dd className="mt-1 text-xs text-muted-foreground sm:text-sm">{detail}</dd>}
     </div>
   )
 }
@@ -41,18 +41,18 @@ function Bars({ title, buckets, field, unit }: { title: string; buckets: Bucket[
   return (
     <figure className="min-w-0">
       <figcaption className={HEADING}>{title}</figcaption>
-      <div aria-hidden className="mt-3 flex h-32 items-end gap-0.5 sm:gap-1">
+      <div aria-hidden className="mt-3 flex h-48 items-end gap-0.5 sm:gap-1">
         {buckets.map((b) => (
           <div key={b.label} title={`${b.label}: ${b[field]}`} className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end">
-            {labelled && <span className="mb-1 text-[10px] tabular-nums text-muted-foreground">{b[field] || ''}</span>}
+            {labelled && <span className="mb-1 text-xs tabular-nums text-muted-foreground">{b[field] || ''}</span>}
             <div
-              className="w-full max-w-10 rounded-t bg-primary/60 group-hover:bg-primary"
+              className="w-full max-w-10 rounded-t bg-[var(--brand-amber)] group-hover:bg-foreground"
               style={{ height: `${b[field] ? Math.max((b[field] / max) * 85, 3) : 0}%` }}
             />
           </div>
         ))}
       </div>
-      <div aria-hidden className="mt-1 flex justify-between border-t pt-1 text-[10px] text-muted-foreground">
+      <div aria-hidden className="mt-1 flex justify-between border-t pt-1 text-xs text-muted-foreground">
         <span>{buckets[0]?.label}</span>
         {buckets.length > 1 && <span>{buckets.at(-1)?.label}</span>}
       </div>
@@ -101,7 +101,7 @@ function Majors({ majors, total }: Pick<RangeAdditions, 'majors'> & { total: num
           <li key={major} className="flex items-center gap-3 text-xs sm:text-sm">
             <span className="w-16 shrink-0">{major === 'unknown' ? 'Unknown' : `v${major}`}</span>
             <span aria-hidden className="h-2 flex-1 overflow-hidden rounded-full bg-secondary">
-              <span className="block h-full rounded-full bg-primary/60" style={{ width: `${total ? (count / total) * 100 : 0}%` }} />
+              <span className="block h-full rounded-full bg-[var(--brand-amber)]" style={{ width: `${total ? (count / total) * 100 : 0}%` }} />
             </span>
             <span className="w-10 text-right tabular-nums">{count.toLocaleString('en-US')}</span>
           </li>
@@ -122,7 +122,7 @@ type Props = {
 /** Headline numbers of one time range. */
 export function GrowthTiles({ additions, days, growth }: Omit<Props, 'movers'>) {
   return (
-    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-3">
       {addedTile('New plugins', additions.plugins)}
       {addedTile('New templates', additions.templates)}
       {addedTile('New authors', additions.authors)}
@@ -137,7 +137,7 @@ export function GrowthTiles({ additions, days, growth }: Omit<Props, 'movers'>) 
 export function GrowthDetails({ additions, movers }: Pick<Props, 'additions' | 'movers'>) {
   const { bucketUnit: unit, buckets } = additions
   return (
-    <div className="grid gap-x-6 gap-y-8 md:grid-cols-2">
+    <div className="grid gap-x-12 gap-y-14 lg:grid-cols-2">
       <Bars title={`New plugins per ${unit}`} buckets={buckets} field="plugins" unit={unit} />
       <Bars title={`New templates per ${unit}`} buckets={buckets} field="templates" unit={unit} />
       {movers && <List title="Most stars gained" rows={movers.stars.map(starRow)} empty="No repository gained stars in this period." />}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { OG_IMAGES } from "@/lib/siteOg";
-import type { ReactNode } from "react";
+import { Block, Page, PageHeader } from "@/components/Page";
 import { RankedList, type RankedRow } from "@/components/trends/RankedList";
 import { downloadRow, starRow } from "@/components/trends/moverRows";
 import { TrendEmpty } from "@/components/trends/TrendEmpty";
@@ -52,16 +52,6 @@ function recentRow(r: RecentRepo): RankedRow {
   };
 }
 
-function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
-  return (
-    <section className="min-w-0 bg-card border rounded-lg p-4 sm:p-5">
-      <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">{title}</h2>
-      {description && <p className="text-xs text-muted-foreground mt-1">{description}</p>}
-      <div className="mt-4">{children}</div>
-    </section>
-  );
-}
-
 function windowText(cov: Coverage) {
   if (!cov.lastDay) return undefined;
   return `${formatDay(addDays(cov.lastDay, -TREND_WINDOW_DAYS))} – ${formatDay(cov.lastDay, true)} (UTC snapshots)`;
@@ -81,35 +71,27 @@ export default async function TrendingPage() {
   } catch (error) {
     console.error("[trending] getTrendingData failed", error);
     return (
-      <div className="min-h-screen bg-gradient-to-b from-background to-secondary/20">
+      <Page>
         {/* A failed render answers 200: keep it out of the index (React hoists this into <head>). */}
         <meta name="robots" content="noindex" />
-        <div className="container mx-auto px-4 py-8 max-w-5xl">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Trending</h1>
-          <p className="text-muted-foreground mt-4">Trending data is unavailable right now.</p>
-        </div>
-      </div>
+        <PageHeader title="Trending" intro="Trending data is unavailable right now." />
+      </Page>
     );
   }
   const stale = data.lastSnapshotDay !== null && daysBetween(data.lastSnapshotDay, data.today) > 2;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-secondary/20">
-      <div className="container mx-auto px-4 py-8 max-w-5xl">
-        <div className="mb-6 sm:mb-8">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Trending</h1>
-          <p className="text-muted-foreground mt-1">
-            What is growing in the Payload plugin ecosystem this week.
-          </p>
+    <Page>
+        <PageHeader title="Trending" intro="What is growing in the Payload plugin ecosystem this week.">
           {stale && data.lastSnapshotDay && (
-            <p className="mt-1 text-xs text-muted-foreground">Data as of {formatDay(data.lastSnapshotDay, true)}</p>
+            <p className="mt-2 text-sm text-muted-foreground">Data as of {formatDay(data.lastSnapshotDay, true)}</p>
           )}
-        </div>
+        </PageHeader>
 
-        <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
-          <Section
-            title="Fastest-growing · stars"
-            description={
+        <div className="grid gap-x-12 gap-y-16 lg:grid-cols-2">
+          <Block
+            title="Most stars gained"
+            intro={
               data.starsCoverage.ready && data.starsComparable
                 ? `${windowText(data.starsCoverage)}. A repository with several plugins is counted once.`
                 : undefined
@@ -120,11 +102,11 @@ export default async function TrendingPage() {
             ) : (
               <TrendEmpty message={comparisonMessage(data.starsCoverage, data.starsComparable)} />
             )}
-          </Section>
+          </Block>
 
-          <Section
-            title="Fastest-growing · downloads"
-            description={
+          <Block
+            title="Most downloads gained"
+            intro={
               data.downloadsCoverage.ready && data.downloadsComparable
                 ? `${windowText(data.downloadsCoverage)}. Change in npm weekly downloads.`
                 : undefined
@@ -135,17 +117,16 @@ export default async function TrendingPage() {
             ) : (
               <TrendEmpty message={comparisonMessage(data.downloadsCoverage, data.downloadsComparable)} />
             )}
-          </Section>
+          </Block>
 
-          <Section title="New in the last 30 days" description="New repositories and newly listed plugins.">
+          <Block title="New in the last 30 days" intro="New repositories and newly listed plugins.">
             <RankedList rows={data.newThisMonth.map((n) => newRow(n, data.today))} empty="No new plugins in the last 30 days." />
-          </Section>
+          </Block>
 
-          <Section title="Recently updated" description="Latest pushes to plugin repositories.">
+          <Block title="Recently updated" intro="Latest pushes to plugin repositories.">
             <RankedList rows={data.recentlyUpdated.map(recentRow)} empty="No update information yet." />
-          </Section>
+          </Block>
         </div>
-      </div>
-    </div>
+    </Page>
   );
 }

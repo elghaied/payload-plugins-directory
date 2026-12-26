@@ -116,8 +116,8 @@ export function TemplateGallery({ name, screenshots, video, fallback, stack }: P
     }`;
 
   return (
-    <section aria-label={`${name} preview`} className="mb-8">
-      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border bg-muted">
+    <section aria-label={`${name} preview`}>
+      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-foreground/15 bg-muted">
         {showingVideo && video ? (
           <VideoEmbed video={video} poster={screenshots[0]?.full} title={`${name} video`} />
         ) : current ? (

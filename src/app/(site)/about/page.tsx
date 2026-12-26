@@ -1,6 +1,8 @@
 import { Metadata } from "next";
 import { OG_IMAGES } from "@/lib/siteOg";
+import type { ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
+import { Block, CODE, Page, PageHeader, TEXT_LINK } from "@/components/Page";
 
 // Per request, like every site page: absolute URLs come from the runtime SERVER_URL (metadataBase in the layout),
 // never from the build environment.
@@ -20,29 +22,37 @@ export const metadata: Metadata = {
   },
 };
 
+function Steps({ steps }: { steps: { title: string; description: ReactNode }[] }) {
+  return (
+    <ol className="[&>li+li]:border-t [&>li]:border-foreground/20">
+      {steps.map((step, i) => (
+        <li key={step.title} className="flex gap-5 py-5 first:pt-0">
+          <span aria-hidden className="w-8 shrink-0 text-4xl font-semibold leading-none tracking-tight tabular-nums">{i + 1}</span>
+          <div>
+            <h3 className="text-lg font-semibold tracking-tight">{step.title}</h3>
+            <p className="mt-1 max-w-prose leading-relaxed text-muted-foreground">{step.description}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-secondary/20">
-      <div className="container mx-auto px-4 py-8 max-w-3xl">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold tracking-tight">About</h1>
-          <p className="text-muted-foreground mt-1">
-            Everything you need to know about the Payload Directory
-          </p>
-        </div>
-
-        <div className="space-y-6">
+    <Page>
+      <PageHeader title="About the directory" intro="Where the plugins come from, how they are kept up to date, and how to get yours listed." />
+        <div className="space-y-16 sm:space-y-24">
           {/* What is this? */}
-          <section className="bg-card border rounded-lg p-6">
-            <h2 className="text-lg font-semibold mb-3">What is this?</h2>
-            <p className="text-muted-foreground leading-relaxed">
+          <Block split title="What is this?">
+            <p className="max-w-prose text-lg leading-relaxed">
               The Payload Directory is a community-driven catalog that
               automatically discovers and indexes plugins for{" "}
               <a
                 href="https://payloadcms.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-primary underline underline-offset-4 hover:text-primary/80 transition-colors inline-flex items-center gap-1"
+                className={`${TEXT_LINK} inline-flex items-center gap-1`}
               >
                 Payload CMS
                 <ExternalLink className="h-3 w-3" />
@@ -51,19 +61,18 @@ export default function AboutPage() {
               handling, or any other functionality, you can browse, search, and
               compare plugins all in one place.
             </p>
-          </section>
+          </Block>
 
           {/* How does it work? */}
-          <section className="bg-card border rounded-lg p-6">
-            <h2 className="text-lg font-semibold mb-4">How does it work?</h2>
-            <div className="space-y-4">
-              {[
+          <Block split title="How does it work?">
+            <Steps
+              steps={[
                 {
                   title: "Discovery",
                   description: (
                     <>
                       GitHub repositories with the{" "}
-                      <code className="font-mono bg-secondary px-1.5 py-0.5 rounded text-sm">
+                      <code className={CODE}>
                         payload-plugin
                       </code>{" "}
                       topic are discovered automatically via the GitHub API.
@@ -85,56 +94,41 @@ export default function AboutPage() {
                   description: (
                     <>
                       Add the{" "}
-                      <code className="font-mono bg-secondary px-1.5 py-0.5 rounded text-sm">
+                      <code className={CODE}>
                         payload-plugin
                       </code>{" "}
                       topic to your GitHub repo and it is picked up
                       automatically. Plugins without the topic can be submitted
                       at{" "}
-                      <a href="/submit" className="text-primary underline underline-offset-4 hover:text-primary/80 transition-colors">
+                      <a href="/submit" className={TEXT_LINK}>
                         /submit
                       </a>
                       .
                     </>
                   ),
                 },
-              ].map((step, i) => (
-                <div key={step.title} className="flex gap-4">
-                  <div className="shrink-0 flex items-center justify-center h-7 w-7 rounded-full bg-primary text-primary-foreground text-sm font-bold">
-                    {i + 1}
-                  </div>
-                  <div className="pt-0.5">
-                    <p className="font-medium">{step.title}</p>
-                    <p className="text-muted-foreground text-sm mt-0.5 leading-relaxed">
-                      {step.description}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
+              ]}
+            />
+          </Block>
 
           {/* Build Your Own Plugin */}
-          <section className="bg-card border rounded-lg p-6">
-            <h2 className="text-lg font-semibold mb-4">
-              Build Your Own Plugin
-            </h2>
-            <p className="text-muted-foreground text-sm mb-4 leading-relaxed">
+          <Block split title="Build your own plugin">
+            <p className="mb-6 max-w-prose text-lg leading-relaxed">
               Creating a Payload plugin is straightforward. Here&apos;s how to
               get started:
             </p>
-            <div className="space-y-4">
-              {[
+            <Steps
+              steps={[
                 {
                   title: "Scaffold the project",
                   description: (
                     <>
                       Run{" "}
-                      <code className="font-mono bg-secondary px-1.5 py-0.5 rounded text-sm">
+                      <code className={CODE}>
                         npx create-payload-app
                       </code>{" "}
                       (or{" "}
-                      <code className="font-mono bg-secondary px-1.5 py-0.5 rounded text-sm">
+                      <code className={CODE}>
                         pnpx create-payload-app
                       </code>
                       ) and select the{" "}
@@ -152,7 +146,7 @@ export default function AboutPage() {
                         href="https://payloadcms.com/docs/plugins/build-your-own"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-primary underline underline-offset-4 hover:text-primary/80 transition-colors inline-flex items-center gap-1"
+                        className={`${TEXT_LINK} inline-flex items-center gap-1`}
                       >
                         official plugin guide
                         <ExternalLink className="h-3 w-3" />
@@ -166,7 +160,7 @@ export default function AboutPage() {
                   description: (
                     <>
                       Add the{" "}
-                      <code className="font-mono bg-secondary px-1.5 py-0.5 rounded text-sm">
+                      <code className={CODE}>
                         payload-plugin
                       </code>{" "}
                       topic to your GitHub repository. The directory will
@@ -174,77 +168,61 @@ export default function AboutPage() {
                     </>
                   ),
                 },
-              ].map((step, i) => (
-                <div key={step.title} className="flex gap-4">
-                  <div className="shrink-0 flex items-center justify-center h-7 w-7 rounded-full bg-primary text-primary-foreground text-sm font-bold">
-                    {i + 1}
-                  </div>
-                  <div className="pt-0.5">
-                    <p className="font-medium">{step.title}</p>
-                    <p className="text-muted-foreground text-sm mt-0.5 leading-relaxed">
-                      {step.description}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
+              ]}
+            />
+          </Block>
 
           {/* Templates */}
-          <section id="templates" className="bg-card border rounded-lg p-6">
-            <h2 className="text-lg font-semibold mb-3">Templates</h2>
-            <p className="text-muted-foreground leading-relaxed">
+          <Block split id="templates" title="Templates">
+            <p className="max-w-prose text-lg leading-relaxed">
               Besides plugins, the directory lists Payload templates: complete starter projects you can scaffold or
               clone. Official templates come from the Payload repository, and repositories with the{" "}
-              <code className="font-mono bg-secondary px-1.5 py-0.5 rounded text-sm">payload-template</code> GitHub topic are listed
+              <code className={CODE}>payload-template</code> GitHub topic are listed
               automatically. Other community templates are added by submission (or suggested by discovery) and reviewed before
               they are listed. Have one of your own? Add the topic, or submit it at{" "}
               <a
                 href="/submit"
-                className="text-primary underline underline-offset-4 hover:text-primary/80 transition-colors"
+                className={TEXT_LINK}
               >
                 /submit
               </a>{" "}
               and choose &ldquo;Template&rdquo;.
             </p>
-          </section>
+          </Block>
 
           {/* Use with your agent: the full guide lives on /mcp; #mcp stays for older links. */}
-          <section id="mcp" className="bg-card border rounded-lg p-6">
-            <h2 className="text-lg font-semibold mb-3">Use with your agent</h2>
-            <p className="text-muted-foreground leading-relaxed">
+          <Block split id="mcp" title="Use with your agent">
+            <p className="max-w-prose text-lg leading-relaxed">
               The directory is also a free, read-only MCP server, so Claude, Cursor, VS Code and other AI agents can search
               plugins and templates while they work on your project. Setup for each client is on the{" "}
               <a
                 href="/mcp"
-                className="text-primary underline underline-offset-4 hover:text-primary/80 transition-colors"
+                className={TEXT_LINK}
               >
                 MCP page
               </a>
               .
             </p>
-          </section>
+          </Block>
 
           {/* Open Source */}
-          <section className="bg-card border rounded-lg p-6">
-            <h2 className="text-lg font-semibold mb-3">Open Source</h2>
-            <p className="text-muted-foreground leading-relaxed">
+          <Block split title="Open source">
+            <p className="max-w-prose text-lg leading-relaxed">
               This project is fully open source. Contributions, bug reports, and
               feature requests are welcome on{" "}
               <a
                 href="https://github.com/elghaied/payload-plugins-directory"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-primary underline underline-offset-4 hover:text-primary/80 transition-colors inline-flex items-center gap-1"
+                className={`${TEXT_LINK} inline-flex items-center gap-1`}
               >
                 GitHub
                 <ExternalLink className="h-3 w-3" />
               </a>
               .
             </p>
-          </section>
+          </Block>
         </div>
-      </div>
-    </div>
+    </Page>
   );
 }

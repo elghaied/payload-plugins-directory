@@ -1,24 +1,9 @@
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { OG_IMAGES, TWITTER_IMAGES } from "@/lib/siteOg";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  Star,
-  GitFork,
-  Clock,
-  AlertCircle,
-  ExternalLink,
-  ArrowLeft,
-  Package,
-  Scale,
-  Calendar,
-  Download,
-  Tag,
-  Box,
-  Layers,
-  Flag,
-  BadgeCheck,
-} from "lucide-react";
+import { ArrowLeft, BadgeCheck, ExternalLink, Flag } from "lucide-react";
 import { getPluginDetail, getSimilarPlugins } from "@/lib/directory/queries";
 import { capReadme } from "@/lib/directory/readme";
 import { README_MARKDOWN_MAX } from "@/lib/directory/readmeLimits";
@@ -29,9 +14,9 @@ import { daysBetween, formatDay, utcToday } from "@/lib/trends/days";
 import type { PluginTrends } from "@/lib/trends/types";
 import { TrendChart } from "@/components/trends/TrendChart";
 import { TrendRangePicker, TrendRangeProvider } from "@/components/trends/TrendRange";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { PayloadIcon } from "@/components/PayloadIcon";
+import { Block, CHIP, OfficialBadge, Page } from "@/components/Page";
+import { CopySnippet } from "@/components/CopySnippet";
 import { CategoryBreadcrumbs } from "@/components/CategoryBreadcrumbs";
 import { SimilarPlugins } from "@/components/SimilarPlugins";
 import { ReadmeHtml, ReadmePlain } from "@/components/ReadmeBody";
@@ -93,6 +78,17 @@ async function loadTrends(slug: string): Promise<PluginTrends | null> {
   }
 }
 
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="border-t border-foreground/20 py-2.5 lg:flex lg:items-baseline lg:justify-between lg:gap-4">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 font-medium tabular-nums [overflow-wrap:anywhere] lg:text-right">{children}</dd>
+    </div>
+  );
+}
+
+const SIDE_LINK = "inline-flex h-11 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium transition-colors";
+
 export default async function PluginDetailPage({
   params,
 }: {
@@ -115,6 +111,8 @@ export default async function PluginDetailPage({
   const readmeHtml = plugin.readmeHtml ? await getCleanReadmeHtml(plugin.slug, plugin.readmeHtml, plugin.readmeRenderVersion ?? null) : null;
   const showFullReadme = !readmeHtml && Boolean(readmeFull && plugin.readme && readmeFull.text.length > plugin.readme.length);
   const readmeCut = (plugin.readmeFull?.length ?? 0) > README_MARKDOWN_MAX && readmeHtml !== null;
+
+  const lead = plugin.customTagline ?? plugin.description;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -150,231 +148,135 @@ export default async function PluginDetailPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-    <div className="min-h-screen bg-gradient-to-b from-background to-secondary/20">
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        {/* Breadcrumbs (categorised) or back navigation */}
-        {trail.length > 0 ? (
-          <CategoryBreadcrumbs trail={trail} current={plugin.name} />
-        ) : (
-          <Link
-            href="/"
-            replace
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to directory
-          </Link>
-        )}
+    <Page>
+      {/* Breadcrumbs (categorised) or back navigation */}
+      {trail.length > 0 ? (
+        <CategoryBreadcrumbs trail={trail} current={plugin.name} />
+      ) : (
+        <Link href="/" replace className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="h-4 w-4" />
+          Back to directory
+        </Link>
+      )}
 
-        {/* Plugin header */}
-        <header className="mb-8">
-          <div className="flex items-start gap-4">
-            <img
-              src={plugin.logoUrl ?? plugin.ownerAvatar}
-              alt={plugin.logoUrl ? `${plugin.name} logo` : plugin.owner}
-              className={`w-14 h-14 ring-2 ring-border ${plugin.logoUrl ? 'rounded-lg object-contain bg-background' : 'rounded-full'}`}
-            />
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-3 flex-wrap">
-                <h1 className="text-2xl md:text-3xl font-bold tracking-tight capitalize">
-                  {plugin.name}
-                </h1>
-                {plugin.isOfficial && (
-                  <Badge className="bg-blue-500 text-white hover:bg-blue-600 text-xs">
-                    Official
-                  </Badge>
-                )}
-              </div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
-                <span>by {plugin.owner}</span>
-                {plugin.collection && (
-                  <Badge
-                    variant="outline"
-                    className="text-xs font-normal"
-                  >
-                    <Package className="h-3 w-3 mr-1" />
-                    {plugin.collection}
-                  </Badge>
-                )}
-              </div>
-              {plugin.customTagline && (
-                <p className="mt-2 text-muted-foreground">{plugin.customTagline}</p>
-              )}
-              {/* Only a category that resolves in the current tree (its trail) gets a badge: no link to a 404. */}
-              {plugin.category && trail.length > 0 && (
-                <Link
-                  href={categoryHref(plugin.category.path)}
-                  className="inline-flex mt-2 text-xs px-2 py-0.5 rounded-full border text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors"
-                >
-                  {plugin.category.title}
-                </Link>
-              )}
+      <header className="mb-10 sm:mb-14">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+          <img
+            src={plugin.logoUrl ?? plugin.ownerAvatar}
+            alt={plugin.logoUrl ? `${plugin.name} logo` : ""}
+            className={`h-16 w-16 shrink-0 sm:h-24 sm:w-24 ${plugin.logoUrl ? "rounded-lg bg-background object-contain" : "rounded-full"}`}
+          />
+          <div className="min-w-0">
+            <h1 className="title-lg capitalize">{plugin.name}</h1>
+            <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-muted-foreground sm:mt-3">
+              <span>by {plugin.owner}{plugin.collection && ` in ${plugin.collection}`}</span>
+              {plugin.isOfficial && <OfficialBadge className="text-foreground" />}
+              {plugin.payloadMajors.map((v) => (
+                <Badge key={v} variant="secondary" className={versionColors[v]}>
+                  {v === "unknown" ? "Payload version unknown" : `Payload ${v}`}
+                </Badge>
+              ))}
             </div>
           </div>
-
-          {/* Version & license badges */}
-          <div className="flex items-center gap-2 mt-4 flex-wrap">
-            {plugin.payloadMajors.map((v) => (
-              <Badge
-                key={v}
-                variant="secondary"
-                className={`${versionColors[v] || "bg-gray-100"} text-xs font-medium`}
-              >
-                <PayloadIcon className="h-3 w-3 mr-1" />
-                {v === "unknown" ? "v?" : `v${v}`}
-              </Badge>
-            ))}
-            {plugin.payloadVersionRange && (
-              <Badge variant="outline" className="text-xs font-normal font-mono">
-                {plugin.payloadVersionRange}
-              </Badge>
-            )}
-            {plugin.npm?.prereleasePayloadRange && (
-              <Badge variant="outline" className="text-xs font-normal font-mono" title="Payload range of the newest prerelease on npm">
-                {plugin.npm.prereleasePayloadRange} · prerelease
-              </Badge>
-            )}
-            {plugin.license && (
-              <Badge variant="outline" className="text-xs font-normal">
-                <Scale className="h-3 w-3 mr-1" />
-                {plugin.license}
-              </Badge>
-            )}
-          </div>
-        </header>
-
-        {/* AI overview (labelled), then the author's own words */}
-        {plugin.ai && <PluginAiOverview {...plugin.ai} />}
-        {plugin.authorDescription && (
-          <section className="mb-8">
-            <h2 className="text-xs font-medium text-muted-foreground mb-2">From the author</h2>
-            <p className="text-muted-foreground leading-relaxed">{plugin.authorDescription}</p>
-          </section>
-        )}
-
-        {/* Install command */}
-        {plugin.packageName && (
-          <Card className="mb-8">
-            <CardContent className="p-4">
-              <p className="text-xs font-medium text-muted-foreground mb-2">Installation</p>
-              <code className="block px-4 py-3 bg-secondary/50 rounded-lg text-sm font-mono">
-                npm i {plugin.packageName}
-              </code>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Stats grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="h-9 w-9 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-                <Star className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-              </div>
-              <div>
-                <p className="text-lg font-semibold">{formatNumber(plugin.stars)}</p>
-                <p className="text-xs text-muted-foreground">Stars</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="h-9 w-9 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                <GitFork className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-              </div>
-              <div>
-                <p className="text-lg font-semibold">{formatNumber(plugin.forks)}</p>
-                <p className="text-xs text-muted-foreground">Forks</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="h-9 w-9 rounded-lg bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
-                <AlertCircle className="h-4 w-4 text-orange-600 dark:text-orange-400" />
-              </div>
-              <div>
-                <p className="text-lg font-semibold">{plugin.openIssues}</p>
-                <p className="text-xs text-muted-foreground">Open Issues</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="h-9 w-9 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
-                <Clock className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-              </div>
-              <div>
-                <p className="text-lg font-semibold">{formatRelativeTime(plugin.lastUpdate)}</p>
-                <p className="text-xs text-muted-foreground">Last Updated</p>
-              </div>
-            </CardContent>
-          </Card>
-          {plugin.npm && (
-            <>
-              <Card>
-                <CardContent className="p-4 flex items-center gap-3">
-                  <div className="h-9 w-9 rounded-lg bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
-                    <Download className="h-4 w-4 text-violet-600 dark:text-violet-400" />
-                  </div>
-                  <div>
-                    <p className="text-lg font-semibold">{formatDownloads(plugin.npm.weeklyDownloads ?? 0)}</p>
-                    <p className="text-xs text-muted-foreground">Weekly Downloads</p>
-                  </div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-4 flex items-center gap-3">
-                  <div className="h-9 w-9 rounded-lg bg-pink-100 dark:bg-pink-900/30 flex items-center justify-center">
-                    <Tag className="h-4 w-4 text-pink-600 dark:text-pink-400" />
-                  </div>
-                  <div>
-                    <p className="text-lg font-semibold font-mono">v{plugin.npm.latestVersion}</p>
-                    <p className="text-xs text-muted-foreground">npm Version</p>
-                  </div>
-                </CardContent>
-              </Card>
-              {plugin.npm.unpackedSize != null && (
-                <Card>
-                  <CardContent className="p-4 flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-lg bg-cyan-100 dark:bg-cyan-900/30 flex items-center justify-center">
-                      <Box className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
-                    </div>
-                    <div>
-                      <p className="text-lg font-semibold">{formatSize(plugin.npm.unpackedSize)}</p>
-                      <p className="text-xs text-muted-foreground">Unpacked Size</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-              <Card>
-                <CardContent className="p-4 flex items-center gap-3">
-                  <div className="h-9 w-9 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
-                    <Layers className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                  </div>
-                  <div>
-                    <p className="text-lg font-semibold">{plugin.npm.dependencyCount}</p>
-                    <p className="text-xs text-muted-foreground">Dependencies</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </>
-          )}
         </div>
+        <p className="mt-6 max-w-3xl text-pretty text-lg sm:text-xl">{lead}</p>
+      </header>
 
-        {/* Trends */}
-        {trends && (
-          <section aria-labelledby="trends-heading" className="mb-8">
-            <TrendRangeProvider asOf={lastSnapshotDay}>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 id="trends-heading" className="text-xs font-medium text-muted-foreground">
-                Trends
-              </h2>
-              <TrendRangePicker />
+      <div className="grid gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        {/* What to do with it, and the facts: first on phones, beside the text on wide screens */}
+        <aside aria-label="Plugin details" className="min-w-0 lg:order-2">
+          {plugin.packageName && (
+            <div className="mb-3 rounded-lg bg-brand p-4 text-ink [&_*]:text-ink [&_button:hover]:bg-ink/10 [&_code]:bg-ink/10 [&_code]:text-sm">
+              <CopySnippet label="Install" value={`npm i ${plugin.packageName}`} />
             </div>
-            <div className={`grid gap-4 ${plugin.npm ? "sm:grid-cols-2" : ""}`}>
-              <Card>
-                <CardContent className="p-4">
+          )}
+          <div className="mb-8 flex gap-2">
+            <a href={plugin.url} target="_blank" rel="noopener noreferrer" className={`${SIDE_LINK} flex-1 bg-primary text-primary-foreground hover:bg-primary/85`}>
+              GitHub
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
+            {plugin.packageName && (
+              <a href={`https://www.npmjs.com/package/${plugin.packageName}`} target="_blank" rel="noopener noreferrer" className={`${SIDE_LINK} flex-1 border border-foreground/25 hover:border-foreground`}>
+                npm
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              </a>
+            )}
+          </div>
+
+          {plugin.healthScore != null && (
+            <div className="mb-5">
+              <p className="flex items-baseline justify-between gap-3">
+                <span className="font-semibold">Health: {health.label.toLowerCase()}</span>
+                <span className="text-sm tabular-nums text-muted-foreground">{healthScore} of 100</span>
+              </p>
+              <div aria-hidden className="mt-2 h-2 overflow-hidden rounded-full bg-secondary">
+                <div className={`h-full rounded-full ${health.color}`} style={{ width: `${healthScore}%` }} />
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">
+                From GitHub activity, stars, npm downloads, publish recency, dependency count, and package size.
+              </p>
+            </div>
+          )}
+
+          <dl className="grid grid-cols-2 gap-x-6 lg:block">
+            {plugin.npm && <Fact label="Weekly downloads">{formatDownloads(plugin.npm.weeklyDownloads ?? 0)}</Fact>}
+            <Fact label="Stars">{formatNumber(plugin.stars)}</Fact>
+            <Fact label="Forks">{formatNumber(plugin.forks)}</Fact>
+            <Fact label="Open issues">{plugin.openIssues}</Fact>
+            {plugin.npm?.latestVersion && <Fact label="Latest version">{plugin.npm.latestVersion}</Fact>}
+            {plugin.payloadVersionRange && <Fact label="Needs Payload">{plugin.payloadVersionRange}</Fact>}
+            {plugin.npm?.prereleasePayloadRange && <Fact label="Prerelease needs">{plugin.npm.prereleasePayloadRange}</Fact>}
+            {plugin.npm && <Fact label="Dependencies">{plugin.npm.dependencyCount ?? "–"}</Fact>}
+            {plugin.npm?.unpackedSize != null && <Fact label="Size">{formatSize(plugin.npm.unpackedSize)}</Fact>}
+            {plugin.license && <Fact label="License">{plugin.license}</Fact>}
+            <Fact label="Updated"><span title={formatDate(plugin.lastUpdate)}>{formatRelativeTime(plugin.lastUpdate)}</span></Fact>
+            {plugin.npm?.lastPublish && <Fact label="Published">{formatDate(plugin.npm.lastPublish)}</Fact>}
+            <Fact label="Created">{formatDate(plugin.createdAt)}</Fact>
+            {/* Only a category that resolves in the current tree (its trail) gets a link: never one to a 404. */}
+            {plugin.category && trail.length > 0 && (
+              <Fact label="Category"><Link href={categoryHref(plugin.category.path)} className="underline underline-offset-4">{plugin.category.title}</Link></Fact>
+            )}
+          </dl>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-foreground/20 pt-3 text-sm">
+            {plugin.isOfficial ? (
+              <span className="inline-flex items-center gap-1.5 py-1 text-muted-foreground">
+                <BadgeCheck className="h-4 w-4" aria-hidden="true" />
+                Official Payload plugin
+              </span>
+            ) : (
+              <>
+                <Link href={`/claim/${encodeURIComponent(plugin.slug)}`} className="inline-flex items-center gap-1.5 py-1 underline-offset-4 hover:underline">
+                  <BadgeCheck className="h-4 w-4" aria-hidden="true" />
+                  Claim this plugin
+                </Link>
+                <a
+                  href={`https://github.com/elghaied/payload-plugins-directory/issues/new?title=${encodeURIComponent(`Report: ${plugin.name}`)}&body=${encodeURIComponent(`**Plugin ID:** ${plugin.slug}\n**Name:** ${plugin.name}\n**Owner:** ${plugin.owner}\n**URL:** ${plugin.url}\n\n**Reason for report:**\n`)}&labels=report`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 py-1 text-muted-foreground underline-offset-4 hover:text-destructive hover:underline"
+                >
+                  <Flag className="h-4 w-4" aria-hidden="true" />
+                  Report
+                </a>
+              </>
+            )}
+          </div>
+        </aside>
+
+        <div className="min-w-0 space-y-12 sm:space-y-16">
+          {/* AI overview (labelled), then the author's own words */}
+          {plugin.ai && <PluginAiOverview {...plugin.ai} />}
+          {plugin.authorDescription && plugin.authorDescription !== lead && (
+            <Block title="From the author">
+              <p className="max-w-prose text-lg leading-relaxed">{plugin.authorDescription}</p>
+            </Block>
+          )}
+
+          {trends && (
+            <TrendRangeProvider asOf={lastSnapshotDay}>
+              <Block id="trends" title="Trends" aside={<TrendRangePicker />}>
+                <div className={`grid gap-x-8 gap-y-10 ${plugin.npm ? "sm:grid-cols-2" : ""}`}>
                   <TrendChart
                     title={trends.sharedRepository ? "Repository stars" : "GitHub stars"}
                     metric="Stars"
@@ -387,12 +289,8 @@ export default async function PluginDetailPage({
                         : undefined
                     }
                   />
-                </CardContent>
-              </Card>
-              {/* Same condition as the stats grid: snapshots only store non-NULL downloads, so a package without npm data never gets any. */}
-              {plugin.npm && (
-                <Card>
-                  <CardContent className="p-4">
+                  {/* Same condition as the npm facts: snapshots only store non-NULL downloads, so a package without npm data never gets any. */}
+                  {plugin.npm && (
                     <TrendChart
                       title="npm weekly downloads"
                       metric="Weekly downloads"
@@ -401,68 +299,18 @@ export default async function PluginDetailPage({
                       outdated={trends.outdated?.downloads}
                       footnote="Each point is npm's rolling 7-day download count."
                     />
-                  </CardContent>
-                </Card>
-              )}
-            </div>
-            {staleTrends && lastSnapshotDay && (
-              <p className="mt-2 text-xs text-muted-foreground">Data as of {formatDay(lastSnapshotDay, true)}</p>
-            )}
-            </TrendRangeProvider>
-          </section>
-        )}
-
-        {/* Health Score */}
-        {plugin.healthScore != null && (
-          <Card className="mb-8">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-xs font-medium text-muted-foreground">Health Score</p>
-                <div className="flex items-center gap-2">
-                  <span className={`h-2 w-2 rounded-full ${health.color}`} />
-                  <span className="text-sm font-semibold">{healthScore}/100</span>
-                  <span className="text-xs text-muted-foreground">{health.label}</span>
+                  )}
                 </div>
-              </div>
-              <div className="h-2.5 bg-secondary rounded-full overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all ${health.color}`}
-                  style={{ width: `${healthScore}%` }}
-                />
-              </div>
-              <p className="text-xs text-muted-foreground mt-2">
-                Composite score based on GitHub activity, stars, npm downloads, publish recency, dependency count, and package size.
-              </p>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* README badge: needs a configured public origin, never a guessed host */}
-        {getServerURL() && <BadgeEmbed slug={plugin.slug} origin={getServerURL()} />}
-
-        {/* Dates */}
-        <div className="flex items-center gap-6 text-sm text-muted-foreground mb-8 flex-wrap">
-          <span className="flex items-center gap-1.5">
-            <Calendar className="h-4 w-4" />
-            Updated {formatDate(plugin.lastUpdate)}
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Calendar className="h-4 w-4" />
-            Created {formatDate(plugin.createdAt)}
-          </span>
-          {plugin.npm?.lastPublish && (
-            <span className="flex items-center gap-1.5">
-              <Calendar className="h-4 w-4" />
-              Published {formatDate(plugin.npm.lastPublish)}
-            </span>
+                {staleTrends && lastSnapshotDay && (
+                  <p className="mt-2 text-xs text-muted-foreground">Data as of {formatDay(lastSnapshotDay, true)}</p>
+                )}
+              </Block>
+            </TrendRangeProvider>
           )}
-        </div>
 
-        {/* README: rendered HTML (sanitized at sync time) or escaped plain text with a preview and the full text on demand */}
-        {plugin.readme && (
-          <Card className="mb-8">
-            <CardContent className="p-6">
-              <p className="text-xs font-medium text-muted-foreground mb-3">README</p>
+          {/* README: rendered HTML (sanitized at sync time) or escaped plain text with a preview and the full text on demand */}
+          {plugin.readme && (
+            <Block title="README">
               {readmeHtml ? (
                 <ReadmeHtml cleanHtml={readmeHtml} />
               ) : (
@@ -481,104 +329,31 @@ export default async function PluginDetailPage({
                   href={plugin.repositoryUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 mt-3 text-sm text-muted-foreground hover:text-foreground"
+                  className="mt-3 inline-flex items-center gap-1.5 text-sm underline underline-offset-4"
                 >
                   README truncated — read the full version on GitHub
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               )}
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Topics */}
-        {filteredTopics.length > 0 && (
-          <div className="mb-8">
-            <p className="text-xs font-medium text-muted-foreground mb-3">Topics</p>
-            <div className="flex flex-wrap gap-2">
-              {filteredTopics.map((topic) => (
-                <Link
-                  key={topic}
-                  href={`/?q=${encodeURIComponent(topic)}`}
-                  className="px-3 py-1 bg-secondary text-secondary-foreground rounded-full text-sm hover:ring-1 hover:ring-primary/30 transition-all"
-                >
-                  {topic}
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Tags */}
-        {plugin.tagList.length > 0 && (
-          <div className="mb-8">
-            <p className="text-xs font-medium text-muted-foreground mb-3">Tags</p>
-            <div className="flex flex-wrap gap-2">
-              {plugin.tagList.map((tag) => (
-                <Link
-                  key={tag.slug}
-                  href={tagHref(tag.slug)}
-                  className="px-3 py-1 border rounded-full text-sm hover:ring-1 hover:ring-primary/30 transition-all"
-                >
-                  {tag.title}
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <SimilarPlugins plugins={similar} />
-
-        {/* Action buttons */}
-        <div className="flex items-center gap-3 flex-wrap">
-          <a
-            href={plugin.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 py-3 px-6 bg-primary text-primary-foreground rounded-lg transition-colors text-sm font-medium hover:bg-primary/90"
-          >
-            View on GitHub
-            <ExternalLink className="h-4 w-4" />
-          </a>
-          {plugin.packageName && (
-            <a
-              href={`https://www.npmjs.com/package/${plugin.packageName}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 py-3 px-6 bg-secondary text-secondary-foreground rounded-lg transition-colors text-sm font-medium hover:bg-secondary/80"
-            >
-              View on npm
-              <ExternalLink className="h-4 w-4" />
-            </a>
+            </Block>
           )}
-          {plugin.isOfficial ? (
-            <span className="inline-flex items-center gap-2 py-3 px-2 text-sm text-muted-foreground">
-              <BadgeCheck className="h-4 w-4" />
-              Official Payload plugin
-            </span>
-          ) : (
-            <Link
-              href={`/claim/${encodeURIComponent(plugin.slug)}`}
-              className="inline-flex items-center justify-center gap-2 py-3 px-6 border rounded-lg transition-colors text-sm font-medium hover:bg-accent hover:text-accent-foreground"
-            >
-              <BadgeCheck className="h-4 w-4" />
-              Claim this plugin
-            </Link>
+
+          {(plugin.tagList.length > 0 || filteredTopics.length > 0) && (
+            <Block title="Tags and topics">
+              <div className="flex flex-wrap gap-2">
+                {plugin.tagList.map((tag) => <Link key={tag.slug} href={tagHref(tag.slug)} className={`${CHIP} bg-secondary`}>{tag.title}</Link>)}
+                {filteredTopics.map((topic) => <Link key={topic} href={`/?q=${encodeURIComponent(topic)}`} className={CHIP}>{topic}</Link>)}
+              </div>
+            </Block>
           )}
-          {!plugin.isOfficial && (
-            <a
-              href={`https://github.com/elghaied/payload-plugins-directory/issues/new?title=${encodeURIComponent(`Report: ${plugin.name}`)}&body=${encodeURIComponent(`**Plugin ID:** ${plugin.slug}\n**Name:** ${plugin.name}\n**Owner:** ${plugin.owner}\n**URL:** ${plugin.url}\n\n**Reason for report:**\n`)}&labels=report`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 py-3 px-6 border rounded-lg transition-colors text-sm font-medium text-muted-foreground hover:text-destructive hover:border-destructive/30 hover:bg-destructive/5"
-            >
-              <Flag className="h-4 w-4" />
-              Report
-            </a>
-          )}
+
+          {/* README badge: needs a configured public origin, never a guessed host */}
+          {getServerURL() && <BadgeEmbed slug={plugin.slug} origin={getServerURL()} />}
         </div>
       </div>
-    </div>
+
+      <SimilarPlugins plugins={similar} />
+    </Page>
     </>
   );
 }

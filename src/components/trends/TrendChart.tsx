@@ -21,7 +21,7 @@ type Props = { title: string; metric: string; series: Point[]; tone: TrendTone; 
 
 export function TrendChart({ title, metric, series, tone, footnote, outdated, tall }: Props) {
   const titleId = useId()
-  const height = tall ? 'h-56 sm:h-80' : 'h-32'
+  const height = tall ? 'h-56 sm:h-80' : 'h-44'
   const [active, setActive] = useState<number | null>(null)
   const since = useTrendSince()
   // Readiness ("trends appear after 7 days") is judged on the whole history; a range only narrows a chart that is ready.
@@ -30,7 +30,7 @@ export function TrendChart({ title, metric, series, tone, footnote, outdated, ta
   const model = inRange.kind === 'insufficient' && full.kind === 'ready' ? { ...inRange, message: 'Not enough snapshots in this range.' } : inRange
 
   const caption = (
-    <figcaption id={titleId} className="text-xs font-medium text-muted-foreground">
+    <figcaption id={titleId} className="text-sm font-semibold">
       {title}
     </figcaption>
   )

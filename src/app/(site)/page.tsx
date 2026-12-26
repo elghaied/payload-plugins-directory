@@ -68,10 +68,7 @@ export default async function Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-      <div className="mx-auto w-full max-w-7xl px-4 pt-4 sm:pt-6">
-        <ArticleBanner article={ARTICLES[0]} />
-      </div>
-      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><p className="text-muted-foreground">Loading plugins...</p></div>}>
+      <Suspense fallback={<p className="min-h-screen p-8 text-muted-foreground">Loading plugins…</p>}>
         <DirectoryHome
           plugins={plugins}
           metadata={metadata}
@@ -79,6 +76,7 @@ export default async function Page() {
           tags={filters.tags}
           templates={templates}
           templateCategories={templateCategories}
+          banner={<ArticleBanner article={ARTICLES[0]} compact />}
         />
       </Suspense>
     </>

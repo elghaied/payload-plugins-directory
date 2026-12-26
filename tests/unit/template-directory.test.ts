@@ -66,8 +66,9 @@ describe('DirectoryHome', () => {
     expect(html).toContain('Blank screenshot')
     expect(html).toContain('href="/"')
     expect(html).toContain('href="/?type=templates"')
-    expect(html).toContain('Plugins (0)')
-    expect(html).toContain('Templates (2)')
+    // The headline is the switch: the open side is the current page, each side carries its count.
+    expect(html).toMatch(/<a(?=[^>]*href="\/")(?![^>]*aria-current)[^>]*>Plugins<span[^>]*>0</)
+    expect(html).toMatch(/<a(?=[^>]*href="\/\?type=templates")(?=[^>]*aria-current="page")[^>]*>Templates<span[^>]*>2</)
   })
   it('treats an unknown type as plugins', () => {
     nav.params = new URLSearchParams('type=all')

@@ -1,24 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import {
-  Star,
-  GitFork,
-  AlertCircle,
-  Clock,
-  ExternalLink,
-  X,
-  Calendar,
-  Scale,
-  Activity,
-  Download,
-  Box,
-  Tag,
-} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import type { PluginSummary as Plugin } from "@/lib/directory/types";
-import { PayloadIcon } from "../PayloadIcon";
 import {
   versionColors,
   formatRelativeTimeShort,
@@ -29,6 +13,7 @@ import {
 } from "@/lib/formatters";
 
 interface ComparisonViewProps {
+  open: boolean;
   plugins: Plugin[];
   onRemove: (id: string) => void;
   onClose: () => void;
@@ -36,27 +21,14 @@ interface ComparisonViewProps {
 
 type ComparisonRow = {
   label: string;
-  icon: React.ReactNode;
   render: (plugin: Plugin, isBest: boolean) => React.ReactNode;
   getBest: (plugins: Plugin[]) => Set<string>;
 };
 
-export function ComparisonView({ plugins, onRemove, onClose }: ComparisonViewProps) {
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    requestAnimationFrame(() => setIsVisible(true));
-  }, []);
-
-  const handleClose = () => {
-    setIsVisible(false);
-    setTimeout(onClose, 200);
-  };
-
+export function ComparisonView({ open, plugins, onRemove, onClose }: ComparisonViewProps) {
   const rows: ComparisonRow[] = [
     {
       label: "Stars",
-      icon: <Star className="h-3.5 w-3.5 text-amber-500" />,
       render: (p, best) => (
         <span className={best ? "text-foreground font-bold" : "text-muted-foreground"}>
           {formatNumber(p.stars)}
@@ -69,7 +41,6 @@ export function ComparisonView({ plugins, onRemove, onClose }: ComparisonViewPro
     },
     {
       label: "Forks",
-      icon: <GitFork className="h-3.5 w-3.5 text-blue-500" />,
       render: (p, best) => (
         <span className={best ? "text-foreground font-bold" : "text-muted-foreground"}>
           {formatNumber(p.forks)}
@@ -81,8 +52,7 @@ export function ComparisonView({ plugins, onRemove, onClose }: ComparisonViewPro
       },
     },
     {
-      label: "Open Issues",
-      icon: <AlertCircle className="h-3.5 w-3.5 text-orange-500" />,
+      label: "Open issues",
       render: (p, best) => (
         <span className={best ? "text-foreground font-bold" : "text-muted-foreground"}>
           {p.openIssues}
@@ -95,14 +65,13 @@ export function ComparisonView({ plugins, onRemove, onClose }: ComparisonViewPro
     },
     {
       label: "Version",
-      icon: <PayloadIcon className="h-3.5 w-3.5" />,
       render: (p) => (
         <div className="flex gap-1 flex-wrap">
           {p.payloadMajors.map((v) => (
             <Badge
               key={v}
               variant="secondary"
-              className={`${versionColors[v] || "bg-gray-100"} text-[10px] px-1.5 py-0`}
+              className={`${versionColors[v] || "bg-gray-100"} text-xs px-1.5 py-0`}
             >
               {v === "unknown" ? "v?" : `v${v}`}
             </Badge>
@@ -113,7 +82,6 @@ export function ComparisonView({ plugins, onRemove, onClose }: ComparisonViewPro
     },
     {
       label: "License",
-      icon: <Scale className="h-3.5 w-3.5 text-muted-foreground" />,
       render: (p) => (
         <span className="text-muted-foreground text-xs">
           {p.license || "None"}
@@ -122,8 +90,7 @@ export function ComparisonView({ plugins, onRemove, onClose }: ComparisonViewPro
       getBest: () => new Set<string>(),
     },
     {
-      label: "Last Updated",
-      icon: <Clock className="h-3.5 w-3.5 text-emerald-500" />,
+      label: "Last updated",
       render: (p, best) => (
         <span className={best ? "text-foreground font-bold" : "text-muted-foreground"}>
           {formatRelativeTimeShort(p.lastUpdate)}
@@ -138,7 +105,6 @@ export function ComparisonView({ plugins, onRemove, onClose }: ComparisonViewPro
     },
     {
       label: "Created",
-      icon: <Calendar className="h-3.5 w-3.5 text-muted-foreground" />,
       render: (p) => (
         <span className="text-muted-foreground">
           {formatRelativeTimeShort(p.createdAt)}
@@ -147,8 +113,7 @@ export function ComparisonView({ plugins, onRemove, onClose }: ComparisonViewPro
       getBest: () => new Set<string>(),
     },
     {
-      label: "Weekly Downloads",
-      icon: <Download className="h-3.5 w-3.5 text-violet-500" />,
+      label: "Weekly downloads",
       render: (p, best) => (
         <span className={best ? "text-foreground font-bold" : "text-muted-foreground"}>
           {p.weeklyDownloads != null ? formatDownloads(p.weeklyDownloads) : "—"}
@@ -162,8 +127,7 @@ export function ComparisonView({ plugins, onRemove, onClose }: ComparisonViewPro
       },
     },
     {
-      label: "npm Version",
-      icon: <Tag className="h-3.5 w-3.5 text-muted-foreground" />,
+      label: "npm version",
       render: (p) => (
         <span className="text-muted-foreground font-mono text-xs">
           {p.latestVersion ? `v${p.latestVersion}` : "—"}
@@ -172,8 +136,7 @@ export function ComparisonView({ plugins, onRemove, onClose }: ComparisonViewPro
       getBest: () => new Set<string>(),
     },
     {
-      label: "Package Size",
-      icon: <Box className="h-3.5 w-3.5 text-muted-foreground" />,
+      label: "Package size",
       render: (p, best) => (
         <span className={best ? "text-foreground font-bold" : "text-muted-foreground"}>
           {formatSize(p.unpackedSize)}
@@ -187,8 +150,7 @@ export function ComparisonView({ plugins, onRemove, onClose }: ComparisonViewPro
       },
     },
     {
-      label: "Health Score",
-      icon: <Activity className="h-3.5 w-3.5 text-muted-foreground" />,
+      label: "Health",
       render: (p, best) => {
         const health = getHealthDisplay(p);
         return (
@@ -205,7 +167,7 @@ export function ComparisonView({ plugins, onRemove, onClose }: ComparisonViewPro
                 style={{ width: `${health.score}%` }}
               />
             </div>
-            <span className="text-[10px] text-muted-foreground">{health.label}</span>
+            <span className="text-xs text-muted-foreground">{health.label}</span>
           </div>
         );
       },
@@ -217,122 +179,51 @@ export function ComparisonView({ plugins, onRemove, onClose }: ComparisonViewPro
   ];
 
   return (
-    <>
-      {/* Backdrop */}
-      <div
-        className={`fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] transition-opacity duration-200 ${
-          isVisible ? "opacity-100" : "opacity-0"
-        }`}
-        onClick={handleClose}
-      />
-
-      {/* Panel */}
-      <div
-        className={`fixed inset-x-0 bottom-0 z-50 transition-transform duration-200 ease-out ${
-          isVisible ? "translate-y-0" : "translate-y-full"
-        }`}
-        style={{ height: "60vh", minHeight: 400 }}
-      >
-        <div className="h-full bg-background border-t border-border rounded-t-xl shadow-2xl flex flex-col">
-          {/* Header */}
-          <div className="flex items-center justify-between px-5 py-3 border-b border-border shrink-0">
-            <div className="flex items-center gap-2">
-              <div className="h-1 w-8 rounded-full bg-muted-foreground/30 absolute left-1/2 -translate-x-1/2 top-1.5" />
-              <h2 className="text-sm font-semibold tracking-tight">
-                Comparing {plugins.length} plugin{plugins.length !== 1 ? "s" : ""}
-              </h2>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleClose}
-              className="h-7 w-7 cursor-pointer"
-            >
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
-
-          {/* Table */}
-          <div className="flex-1 overflow-auto">
-            <table className="w-full text-sm min-w-[500px]">
-              {/* Plugin headers */}
-              <thead className="sticky top-0 bg-background z-10">
-                <tr className="border-b border-border">
-                  <th className="text-left p-3 w-28 text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                    Metric
-                  </th>
-                  {plugins.map((plugin) => (
-                    <th key={plugin.slug} className="p-3 text-left">
-                      <div className="flex items-center gap-2.5 mb-2">
-                        <img
-                          src={plugin.ownerAvatar}
-                          alt={plugin.owner}
-                          className="w-8 h-8 rounded-full ring-1 ring-border"
-                        />
-                        <div className="min-w-0">
-                          <p className="font-semibold text-sm truncate capitalize">
-                            {plugin.name}
-                          </p>
-                          <p className="text-xs text-muted-foreground truncate">
-                            {plugin.owner}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => onRemove(plugin.slug)}
-                          className="h-6 px-2 text-[11px] text-muted-foreground hover:text-destructive cursor-pointer"
-                        >
-                          <X className="h-3 w-3 mr-0.5" />
-                          Remove
-                        </Button>
-                        <a
-                          href={plugin.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 h-6 px-2 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
-                        >
-                          <ExternalLink className="h-3 w-3" />
-                          GitHub
-                        </a>
-                      </div>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-
-              {/* Data rows */}
-              <tbody>
-                {rows.map((row, i) => {
-                  const bestIds = row.getBest(plugins);
-                  return (
-                    <tr
-                      key={row.label}
-                      className={`border-b border-border/50 ${
-                        i % 2 === 0 ? "bg-secondary/20" : ""
-                      }`}
+    <Drawer open={open} onOpenChange={(next) => !next && onClose()}>
+      <DrawerContent className="max-h-[85vh]">
+        <DrawerHeader className="mx-auto w-full max-w-5xl">
+          <DrawerTitle>Comparing {plugins.length} plugins</DrawerTitle>
+          <DrawerDescription>The best value in each row is bold.</DrawerDescription>
+        </DrawerHeader>
+        <div className="mx-auto w-full max-w-5xl overflow-auto px-4 pb-8">
+          <table className="w-full min-w-[34rem] table-fixed text-sm">
+            <thead className="sticky top-0 z-10 bg-background">
+              <tr className="border-b-2 border-foreground align-top">
+                <td className="w-32" />
+                {plugins.map((plugin) => (
+                  <th key={plugin.slug} scope="col" className="p-3 text-left font-normal">
+                    <a href={`/plugins/${plugin.slug}`} className="block truncate font-semibold capitalize underline-offset-4 hover:underline">
+                      {plugin.name}
+                    </a>
+                    <span className="block truncate text-xs text-muted-foreground">by {plugin.owner}</span>
+                    <button
+                      type="button"
+                      onClick={() => onRemove(plugin.slug)}
+                      aria-label={`Remove ${plugin.name}`}
+                      className="mt-1 cursor-pointer py-1 text-xs underline underline-offset-4 hover:text-destructive"
                     >
-                      <td className="p-3 w-28">
-                        <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                          {row.icon}
-                          {row.label}
-                        </div>
-                      </td>
-                      {plugins.map((plugin) => (
-                        <td key={plugin.slug} className="p-3 text-sm">
-                          {row.render(plugin, bestIds.has(plugin.slug))}
-                        </td>
-                      ))}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                      Remove
+                    </button>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => {
+                const best = row.getBest(plugins);
+                return (
+                  <tr key={row.label} className="border-b border-foreground/20">
+                    <th scope="row" className="py-3 pr-3 text-left font-normal text-muted-foreground">{row.label}</th>
+                    {plugins.map((plugin) => (
+                      <td key={plugin.slug} className="p-3">{row.render(plugin, best.has(plugin.slug))}</td>
+                    ))}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
-      </div>
-    </>
+      </DrawerContent>
+    </Drawer>
   );
 }

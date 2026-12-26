@@ -12,8 +12,7 @@ import { getCleanReadmeHtml } from "@/lib/directory/readmeClean";
 import { templateTag } from "@/lib/cacheTags";
 import { TEMPLATES_HOME_HREF, templateCategoryHref } from "@/lib/taxonomy/links";
 import { trailFor } from "@/taxonomy/tree";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { Block, OfficialBadge, Page } from "@/components/Page";
 import { CategoryBreadcrumbs } from "@/components/CategoryBreadcrumbs";
 import { PluginAiOverview } from "@/components/PluginAiOverview";
 import { ReadmeHtml, ReadmePlain } from "@/components/ReadmeBody";
@@ -47,8 +46,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const primaryButton =
-  "inline-flex h-10 items-center justify-center gap-1.5 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90";
-const secondaryButton = "inline-flex h-10 items-center justify-center gap-1.5 rounded-md border px-4 text-sm font-medium hover:bg-accent";
+  "inline-flex h-12 items-center justify-center gap-1.5 rounded-md bg-primary px-5 font-medium text-primary-foreground hover:bg-primary/90";
+const secondaryButton = "inline-flex h-12 items-center justify-center gap-1.5 rounded-md border border-foreground/25 px-5 font-medium hover:border-foreground";
 
 export default async function TemplatePage({ params }: Props) {
   const { slug } = await params;
@@ -83,21 +82,14 @@ export default async function TemplatePage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <div className="min-h-screen bg-gradient-to-b from-background to-secondary/20">
-        <div className="container mx-auto max-w-6xl px-4 py-8">
+      <Page>
           <CategoryBreadcrumbs trail={trail} current={template.name} root={TEMPLATES_ROOT} hrefFor={templateCategoryHref} />
 
-          <header className="mb-6 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+          <header className="mb-10 flex flex-col gap-6 sm:mb-14 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{template.name}</h1>
-                {template.isOfficial && (
-                  <Badge variant="outline" className="border-[var(--brand-amber)] text-[var(--brand-amber)]">
-                    Official
-                  </Badge>
-                )}
-              </div>
-              {template.tagline && <p className="mt-2 max-w-2xl text-muted-foreground">{template.tagline}</p>}
+              <h1 className="title-lg -ml-[0.04em]">{template.name}</h1>
+              {template.isOfficial && <OfficialBadge className="mt-4 inline-block" />}
+              {template.tagline && <p className="mt-4 max-w-2xl text-pretty text-lg text-muted-foreground sm:text-xl">{template.tagline}</p>}
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">
               {template.demoUrl && (
@@ -123,8 +115,8 @@ export default async function TemplatePage({ params }: Props) {
             </div>
           </header>
 
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
-            <div className="min-w-0">
+          <div className="grid gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1fr)_19rem]">
+            <div className="min-w-0 space-y-12 sm:space-y-16">
               <TemplateGallery name={template.name} screenshots={template.screenshots} video={template.video} fallback={template.image} stack={template.stack} />
 
               {template.ai && (
@@ -137,18 +129,15 @@ export default async function TemplatePage({ params }: Props) {
                 />
               )}
               {template.authorDescription && (
-                <section className="mb-8">
-                  <h2 className="mb-2 text-xs font-medium text-muted-foreground">From the author</h2>
-                  <p className="leading-relaxed text-muted-foreground">{template.authorDescription}</p>
-                </section>
+                <Block title="From the author">
+                  <p className="max-w-prose text-lg leading-relaxed">{template.authorDescription}</p>
+                </Block>
               )}
 
               <GetStarted getStarted={template.getStarted} />
 
               {template.readme && (
-                <Card className="mb-8">
-                  <CardContent className="p-6">
-                    <h2 className="mb-3 text-xs font-medium text-muted-foreground">README</h2>
+                <Block title="README">
                     {readmeHtml ? <ReadmeHtml cleanHtml={readmeHtml} /> : <ReadmePlain source={template.readme} />}
                     {showFullReadme && readmeFull && (
                       <details className="mt-4">
@@ -163,14 +152,13 @@ export default async function TemplatePage({ params }: Props) {
                         href={template.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-3 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+                        className="mt-3 inline-flex items-center gap-1.5 text-sm underline underline-offset-4"
                       >
                         README truncated — read the full version on GitHub
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
                     )}
-                  </CardContent>
-                </Card>
+                </Block>
               )}
             </div>
 
@@ -179,7 +167,7 @@ export default async function TemplatePage({ params }: Props) {
               {!template.isOfficial && (
                 <Link
                   href={`/claim/templates/${encodeURIComponent(template.slug)}`}
-                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+                  className="mt-2 inline-flex w-full items-center justify-center gap-2 py-2.5 text-sm underline-offset-4 hover:underline"
                 >
                   <BadgeCheck className="h-4 w-4" aria-hidden="true" />
                   Claim this template
@@ -189,19 +177,15 @@ export default async function TemplatePage({ params }: Props) {
           </div>
 
           {similar.length > 0 && (
-            <section aria-labelledby="similar-templates" className="mt-12">
-              <h2 id="similar-templates" className="mb-4 text-lg font-semibold">
-                {template.category && categoryLink ? `More ${template.category.title} templates` : "More templates"}
-              </h2>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Block id="similar-templates" className="mt-16 sm:mt-24" title={template.category && categoryLink ? `More ${template.category.title} templates` : "More templates"}>
+              <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
                 {similar.map((t) => (
                   <TemplateCard key={t.slug} template={t} />
                 ))}
               </div>
-            </section>
+            </Block>
           )}
-        </div>
-      </div>
+      </Page>
     </>
   );
 }

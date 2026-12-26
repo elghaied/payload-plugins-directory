@@ -1,12 +1,15 @@
 import type { PluginSummary as Plugin } from "@/lib/directory/types";
 
+/** Payload 4 carries the brand amber, 3 the ink; older and unknown versions step back. The label names the version. */
 export const versionColors: Record<string, string> = {
-  unknown: "bg-gray-100 text-gray-800 dark:bg-gray-800/50 dark:text-gray-300",
-  1: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
-  2: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
-  3: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300",
-  4: "bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-300",
+  unknown: "bg-secondary text-muted-foreground",
+  1: "bg-secondary text-muted-foreground",
+  2: "bg-secondary text-muted-foreground",
+  3: "bg-foreground text-background",
+  4: "bg-brand text-ink",
 };
+
+const ago = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"} ago`;
 
 export function formatRelativeTime(dateString: string): string {
   const date = new Date(dateString);
@@ -17,10 +20,10 @@ export function formatRelativeTime(dateString: string): string {
 
   if (diffDays === 0) return "Today";
   if (diffDays === 1) return "Yesterday";
-  if (diffDays < 7) return `${diffDays} days ago`;
-  if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
-  if (diffDays < 365) return `${Math.floor(diffDays / 30)} months ago`;
-  return `${Math.floor(diffDays / 365)} years ago`;
+  if (diffDays < 7) return ago(diffDays, "day");
+  if (diffDays < 30) return ago(Math.floor(diffDays / 7), "week");
+  if (diffDays < 365) return ago(Math.floor(diffDays / 30), "month");
+  return ago(Math.floor(diffDays / 365), "year");
 }
 
 export function formatRelativeTimeShort(dateString: string): string {

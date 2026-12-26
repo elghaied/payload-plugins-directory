@@ -3,6 +3,7 @@ import { OG_IMAGES, TWITTER_IMAGES } from "@/lib/siteOg";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { CHIP, Page, PageHeader } from "@/components/Page";
 import { CategoryBreadcrumbs } from "@/components/CategoryBreadcrumbs";
 import { PluginListCard } from "@/components/PluginListCard";
 import { truncateAtWord } from "@/lib/directory/readme";
@@ -70,21 +71,19 @@ export default async function CategoryPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <div className="container mx-auto px-4 py-8 max-w-5xl">
+      <Page>
         <CategoryBreadcrumbs trail={trail} />
-        <header className="mb-8">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">{node.title}</h1>
-          {node.intro && <p className="mt-2 text-muted-foreground leading-relaxed max-w-3xl">{node.intro}</p>}
-          <p className="mt-2 text-sm text-muted-foreground">{plugins.length} {plugins.length === 1 ? "plugin" : "plugins"}, ranked by health score, then weekly downloads.</p>
-        </header>
+        <PageHeader title={node.title} intro={node.intro}>
+          <p className="mt-3 text-muted-foreground">{plugins.length} {plugins.length === 1 ? "plugin" : "plugins"}, ranked by health score, then weekly downloads.</p>
+        </PageHeader>
 
         {children.length > 0 && (
-          <nav aria-label="Subcategories" className="mb-8 flex flex-wrap gap-2">
+          <nav aria-label="Subcategories" className="mb-10 flex flex-wrap gap-2">
             {children.map((child) => (
               <Link
                 key={child.slug}
                 href={categoryHref(child.path)}
-                className="px-3 py-1.5 rounded-full bg-secondary text-secondary-foreground text-sm hover:ring-1 hover:ring-primary/30 transition-all"
+                className={CHIP}
               >
                 {child.title} <span className="text-muted-foreground">({child.count})</span>
               </Link>
@@ -95,11 +94,11 @@ export default async function CategoryPage({ params }: Props) {
         {plugins.length === 0 ? (
           <p className="text-muted-foreground" role="status">No listed plugins in this category yet.</p>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-x-12 md:grid-cols-2">
             {plugins.map((plugin) => <PluginListCard key={plugin.slug} plugin={plugin} />)}
           </div>
         )}
-      </div>
+      </Page>
     </>
   );
 }

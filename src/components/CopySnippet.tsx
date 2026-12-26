@@ -9,8 +9,8 @@ export function CopySnippet({ label, value }: { label: string; value: string }) 
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-muted-foreground">{label}</span>
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-sm font-medium">{label}</span>
         <Button
           type="button"
           variant="ghost"
@@ -35,7 +35,7 @@ export function CopySnippet({ label, value }: { label: string; value: string }) 
           Copy failed — select and copy manually
         </p>
       )}
-      <code className="block overflow-x-auto whitespace-pre rounded-lg bg-secondary/50 px-3 py-2 font-mono text-xs">{value}</code>
+      <code className="block overflow-x-auto whitespace-pre rounded-md bg-secondary px-3 py-2.5 font-mono text-xs">{value}</code>
     </div>
   )
 }

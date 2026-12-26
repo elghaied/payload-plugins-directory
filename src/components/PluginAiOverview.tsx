@@ -1,5 +1,5 @@
 import { Sparkles } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Block } from "@/components/Page";
 
 export type PluginAiOverviewProps = {
   summary?: string;
@@ -16,36 +16,34 @@ export type PluginAiOverviewProps = {
  */
 export function PluginAiOverview({ summary, features, useCases, generated, labels }: PluginAiOverviewProps) {
   if (!summary && features.length === 0 && useCases.length === 0) return null;
+  const list = (title: string, items: string[]) => items.length > 0 && (
+    <div>
+      <h3 className="mb-3 font-semibold">{title}</h3>
+      <ul className="space-y-2">
+        {items.map((item, i) => (
+          <li key={i} className="flex gap-3">
+            <span aria-hidden className="mt-2 h-2 w-2 shrink-0 rounded-full bg-brand" />
+            {item}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
   return (
-    <Card className="mb-8">
-      <CardContent className="p-6 space-y-5">
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <h2 className="text-sm font-semibold">Overview</h2>
-          {generated && (
-            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-              <Sparkles className="h-3 w-3" aria-hidden="true" />
-              Summary generated from the README
-            </span>
-          )}
-        </div>
-        {summary && <p className="leading-relaxed">{summary}</p>}
-        {features.length > 0 && (
-          <div>
-            <h3 className="text-xs font-medium text-muted-foreground mb-2">Features</h3>
-            <ul className="list-disc pl-5 space-y-1 text-sm">
-              {features.map((f, i) => <li key={i}>{f}</li>)}
-            </ul>
-          </div>
-        )}
-        {useCases.length > 0 && (
-          <div>
-            <h3 className="text-xs font-medium text-muted-foreground mb-2">{labels?.useCases ?? "Use cases"}</h3>
-            <ul className="list-disc pl-5 space-y-1 text-sm">
-              {useCases.map((u, i) => <li key={i}>{u}</li>)}
-            </ul>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+    <Block
+      title="Overview"
+      aside={generated && (
+        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Sparkles className="h-3 w-3" aria-hidden="true" />
+          Summary generated from the README
+        </span>
+      )}
+    >
+      {summary && <p className="max-w-prose text-lg leading-relaxed">{summary}</p>}
+      <div className="mt-8 grid gap-x-10 gap-y-8 md:grid-cols-2">
+        {list("Features", features)}
+        {list(labels?.useCases ?? "Use cases", useCases)}
+      </div>
+    </Block>
   );
 }

@@ -5,6 +5,8 @@ import { Search as SearchIcon } from "lucide-react";
 import { PluginListCard } from "@/components/PluginListCard";
 import { TemplateMiniCard } from "@/components/templates/TemplateMiniCard";
 import { Button } from "@/components/ui/button";
+import { SEARCH_ICON, SEARCH_INPUT } from "@/components/HomeIntro";
+import { Block, CHIP, Page, PageHeader } from "@/components/Page";
 import { Input } from "@/components/ui/input";
 import { MAX_QUERY_LENGTH } from "@/lib/search/query";
 import { searchSite } from "@/lib/search/site";
@@ -23,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 const browse = (
-  <Link href="/" className="text-primary underline underline-offset-4">
+  <Link href="/" className="text-foreground underline underline-offset-4">
     browse the directory
   </Link>
 );
@@ -36,41 +38,39 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const result = await searchSite(raw);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-secondary/20">
-      <div className="container mx-auto max-w-4xl px-4 py-8">
-        <h1 className="mb-1 text-3xl font-bold tracking-tight">Search</h1>
-        <p className="mb-6 text-muted-foreground">Names, summaries, categories, tags and READMEs.</p>
-
-        <form action="/search" method="get" role="search" className="mb-8 flex gap-2">
-          <Input
-            type="search"
-            name="q"
-            defaultValue={raw}
-            maxLength={MAX_QUERY_LENGTH}
-            placeholder="e.g. s3 storage, seo sitemap, passkeys"
-            aria-label="Search plugins"
-            className="min-w-0"
-            autoFocus={!raw}
-          />
-          <Button type="submit" className="shrink-0">
-            <SearchIcon className="mr-1.5 h-4 w-4" aria-hidden="true" />
-            Search
-          </Button>
-        </form>
+    <Page>
+        <PageHeader title="Search" intro="Looks through names, summaries, categories, tags and READMEs of every plugin and template.">
+          <form action="/search" method="get" role="search" className="mt-8 flex max-w-3xl flex-col gap-2 sm:flex-row">
+            <div className="relative min-w-0 flex-1">
+              <SearchIcon className={SEARCH_ICON} aria-hidden="true" />
+              <Input
+                type="search"
+                name="q"
+                defaultValue={raw}
+                maxLength={MAX_QUERY_LENGTH}
+                placeholder="s3 storage, seo sitemap, passkeys"
+                aria-label="Search plugins and templates"
+                className={SEARCH_INPUT}
+                autoFocus={!raw}
+              />
+            </div>
+            <Button type="submit" variant="brand" className="h-14 shrink-0 rounded-lg px-7 text-base">Search</Button>
+          </form>
+        </PageHeader>
 
         {!result ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-muted-foreground">
             Type a few words to search every listed plugin, or {browse}.
           </p>
         ) : result.status !== "ok" ? (
-          <p role="status" className="text-sm text-muted-foreground">
+          <p role="status" className=" text-muted-foreground">
             Search is busy right now, try again in a moment, or {browse}.
           </p>
         ) : result.tooShort ? (
-          <p className="text-sm text-muted-foreground">Type at least two characters to search.</p>
+          <p className="text-muted-foreground">Type at least two characters to search.</p>
         ) : (
           <div className="space-y-8">
-            <p className="break-words text-sm text-muted-foreground">
+            <p className="break-words text-muted-foreground">
               {result.plugins.length} plugin{result.plugins.length === 1 ? "" : "s"} for{" "}
               <span className="font-medium text-foreground">&ldquo;{result.query}&rdquo;</span>
               {result.truncated && ` (query shortened to ${MAX_QUERY_LENGTH} characters)`}
@@ -82,7 +82,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                   <Link
                     key={`c-${c.slug}`}
                     href={categoryHref(c.path)}
-                    className="max-w-full truncate rounded-full border px-3 py-1 text-sm hover:ring-1 hover:ring-primary/30"
+                    className={CHIP}
                   >
                     Category: {c.title}
                   </Link>
@@ -91,7 +91,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                   <Link
                     key={`t-${t.slug}`}
                     href={tagHref(t.slug)}
-                    className="max-w-full truncate rounded-full bg-secondary px-3 py-1 text-sm text-secondary-foreground hover:ring-1 hover:ring-primary/30"
+                    className={CHIP}
                   >
                     #{t.title}
                   </Link>
@@ -100,11 +100,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             )}
 
             {result.hasMore && (
-              <p className="text-sm text-muted-foreground">Showing the top {result.plugins.length} matches — refine your search.</p>
+              <p className="text-muted-foreground">Showing the top {result.plugins.length} matches — refine your search.</p>
             )}
 
             {result.plugins.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-muted-foreground">
                 {result.templates.length > 0 ? (
                   <>No plugins match, but templates do.</>
                 ) : (
@@ -112,7 +112,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                 )}
               </p>
             ) : (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-x-12 md:grid-cols-2">
                 {result.plugins.map((plugin) => (
                   <PluginListCard key={plugin.slug} plugin={plugin} />
                 ))}
@@ -120,20 +120,16 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             )}
 
             {result.templates.length > 0 && (
-              <section aria-labelledby="search-templates" className="space-y-3">
-                <h2 id="search-templates" className="text-lg font-semibold tracking-tight">
-                  Templates
-                </h2>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Block id="search-templates" title="Templates">
+                <div className="grid grid-cols-1 gap-x-12 md:grid-cols-2">
                   {result.templates.map((template) => (
                     <TemplateMiniCard key={template.slug} template={template} />
                   ))}
                 </div>
-              </section>
+              </Block>
             )}
           </div>
         )}
-      </div>
-    </div>
+    </Page>
   );
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { OG_IMAGES, TWITTER_IMAGES } from "@/lib/siteOg";
+import { CHIP, Page, PageHeader } from "@/components/Page";
 import { CategoryBreadcrumbs } from "@/components/CategoryBreadcrumbs";
 import { TemplateCard } from "@/components/templates/TemplateCard";
 import { truncateAtWord } from "@/lib/directory/readme";
@@ -75,23 +76,21 @@ export default async function TemplateCategoryPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <div className="container mx-auto max-w-6xl px-4 py-8">
+      <Page>
         <CategoryBreadcrumbs trail={trail} root={TEMPLATES_ROOT} hrefFor={templateCategoryHref} />
-        <header className="mb-8">
-          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{node.title}</h1>
-          {node.intro && <p className="mt-2 max-w-3xl leading-relaxed text-muted-foreground">{node.intro}</p>}
-          <p className="mt-2 text-sm text-muted-foreground">
+        <PageHeader title={node.title} intro={node.intro}>
+          <p className="mt-3 text-muted-foreground">
             {templates.length} {templates.length === 1 ? "template" : "templates"}
           </p>
-        </header>
+        </PageHeader>
 
         {children.length > 0 && (
-          <nav aria-label="Subcategories" className="mb-8 flex flex-wrap gap-2">
+          <nav aria-label="Subcategories" className="mb-10 flex flex-wrap gap-2">
             {children.map((child) => (
               <Link
                 key={child.slug}
                 href={templateCategoryHref(child.path)}
-                className="rounded-full bg-secondary px-3 py-1.5 text-sm text-secondary-foreground transition-all hover:ring-1 hover:ring-primary/30"
+                className={CHIP}
               >
                 {child.title} <span className="text-muted-foreground">({child.count})</span>
               </Link>
@@ -102,11 +101,11 @@ export default async function TemplateCategoryPage({ params }: Props) {
         {templates.length === 0 ? (
           <p className="text-muted-foreground" role="status">No listed templates in this category yet.</p>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {templates.map((t) => <TemplateCard key={t.slug} template={t} />)}
           </div>
         )}
-      </div>
+      </Page>
     </>
   );
 }

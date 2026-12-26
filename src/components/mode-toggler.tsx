@@ -32,12 +32,11 @@ export function ModeToggle() {
   return (
     <button
       onClick={cycle}
-      className="flex items-center gap-1.5 h-8 px-3 rounded-md text-sm font-medium transition-all duration-200 cursor-pointer border border-border bg-background text-foreground hover:bg-accent hover:text-accent-foreground active:scale-[0.97]"
+      className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       aria-label={`Theme: ${label}. Click to change.`}
-      title={`Current: ${label}`}
+      title={`Theme: ${label}`}
     >
-      <Icon className="h-3.5 w-3.5" />
-      {mounted && <span className="hidden sm:inline text-xs">{label}</span>}
+      <Icon className="h-[1.125rem] w-[1.125rem]" />
     </button>
   )
 }

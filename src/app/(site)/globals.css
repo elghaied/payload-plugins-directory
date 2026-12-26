@@ -22,6 +22,12 @@
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
+  /* The brand amber is a fill, the same in both themes, always with the ink on it. Amber text uses --brand-amber. */
+  --color-brand: #ffb224;
+  --color-ink: #1c1b19;
+  --color-paper: #f4f4f1;
+  --font-sans: var(--font-geist-sans), Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --color-chart-1: hsl(var(--chart-1));
   --color-chart-2: hsl(var(--chart-2));
   --color-chart-3: hsl(var(--chart-3));
@@ -64,9 +70,9 @@
 .dark {
   --background: 0 0% 3.9%;
   --foreground: 0 0% 98%;
-  --card: 0 0% 3.9%;
+  --card: 0 0% 7%;
   --card-foreground: 0 0% 98%;
-  --popover: 0 0% 3.9%;
+  --popover: 0 0% 7%;
   --popover-foreground: 0 0% 98%;
   --primary: 0 0% 98%;
   --primary-foreground: 0 0% 9%;
@@ -78,8 +84,8 @@
   --accent-foreground: 0 0% 98%;
   --destructive: 0 62.8% 30.6%;
   --destructive-foreground: 0 0% 98%;
-  --border: 0 0% 14.9%;
-  --input: 0 0% 14.9%;
+  --border: 0 0% 18%;
+  --input: 0 0% 22%;
   --ring: 0 0% 83.1%;
   --chart-1: 220 70% 50%;
   --chart-2: 160 60% 45%;
@@ -95,8 +101,15 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: var(--font-geist-sans), Arial, sans-serif;
   }
+}
+
+@layer components {
+  /* Headings of the whole site: Geist, large and tight, as in the articles. */
+  .title-xl { font-size: clamp(2.75rem, 7.4vw, 6.25rem); line-height: 0.95; letter-spacing: -0.05em; font-weight: 600; }
+  .title-lg { font-size: clamp(2.5rem, 6vw, 4.75rem); line-height: 0.98; letter-spacing: -0.045em; font-weight: 600; text-wrap: balance; overflow-wrap: break-word; }
+  .title-md { font-size: clamp(1.5rem, 2.6vw, 2.125rem); line-height: 1.1; letter-spacing: -0.03em; font-weight: 600; text-wrap: balance; }
 }
 
 /* README markdown (untrusted author content, sanitized in ReadmeMarkdown). Theme tokens only, so both themes work. */
@@ -122,7 +135,7 @@
 .readme-prose :where(input[type="checkbox"]) { margin-right: 0.5em; vertical-align: middle; }
 .readme-prose :where(a) { color: hsl(var(--foreground)); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: hsl(var(--muted-foreground)); }
 .readme-prose :where(a:hover) { text-decoration-color: currentColor; }
-.readme-prose :where(code) { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; background: hsl(var(--muted)); border-radius: 0.25rem; padding: 0.15em 0.35em; }
+.readme-prose :where(code) { font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.85em; background: hsl(var(--muted)); border-radius: 0.25rem; padding: 0.15em 0.35em; }
 .readme-prose :where(pre) { overflow-x: auto; background: hsl(var(--muted)); border: 1px solid hsl(var(--border)); border-radius: var(--radius); padding: 0.85rem 1rem; line-height: 1.5; }
 .readme-prose :where(pre code) { background: transparent; padding: 0; font-size: 0.8rem; overflow-wrap: normal; white-space: pre; }
 .readme-prose :where(blockquote) { border-left: 3px solid hsl(var(--border)); padding-left: 1em; color: hsl(var(--muted-foreground)); }

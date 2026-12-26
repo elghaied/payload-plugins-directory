@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { ExternalLink } from "lucide-react";
+import { Block, CODE, Page, PageHeader, TEXT_LINK } from "@/components/Page";
 import { CopySnippet } from "@/components/CopySnippet";
 import { OG_IMAGES } from "@/lib/siteOg";
 import { mcpUrl } from "@/mcp/instructions";
@@ -33,109 +34,92 @@ const EXAMPLES = [
   "How do I get started with the official website template?",
 ] as const;
 
-const code = "font-mono bg-secondary px-1.5 py-0.5 rounded text-sm";
-const link = "text-primary underline underline-offset-4 hover:text-primary/80 transition-colors inline-flex items-center gap-1";
-
-function Section({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
-  return (
-    <section id={id} className="bg-card border rounded-lg p-6 scroll-mt-20">
-      <h2 className="text-lg font-semibold mb-3">{title}</h2>
-      {children}
-    </section>
-  );
-}
+const link = `${TEXT_LINK} inline-flex items-center gap-1`;
 
 export default function McpPage() {
   // Built per request from SERVER_URL (this page is force-dynamic), never a hardcoded host.
   const url = mcpUrl();
   const json = (value: unknown) => JSON.stringify(value, null, 2);
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-secondary/20">
-      <div className="container mx-auto px-4 py-8 max-w-3xl">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold tracking-tight">MCP server</h1>
-          <p className="text-muted-foreground mt-1">Use Payload Directory from your AI agent</p>
-        </div>
+    <Page>
+      <PageHeader
+        title="Use it from your AI agent"
+        intro={
+          <>
+            Payload Directory is also a{" "}
+            <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener noreferrer" className={`${link} text-foreground`}>
+              Model Context Protocol
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>{" "}
+            server. Connect it to Claude, Cursor, VS Code or any MCP client, and your agent can find, inspect and compare
+            Payload plugins and templates while it works on your project, with the same up-to-date data as this site.
+          </>
+        }
+      />
+      <div className="mb-16 max-w-3xl rounded-lg bg-brand p-5 text-ink sm:mb-24 sm:p-7 [&_*]:text-ink [&_button:hover]:bg-ink/10 [&_code]:bg-ink/10 [&_code]:text-base">
+        <CopySnippet label="Endpoint (Streamable HTTP)" value={url} />
+        <p className="mt-3 text-sm">Free and read-only. No sign-up, no API key.</p>
+      </div>
 
-        <div className="space-y-6">
-          <section className="bg-card border rounded-lg p-6 space-y-4">
-            <p className="text-muted-foreground leading-relaxed">
-              Payload Directory is also a{" "}
-              <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener noreferrer" className={link}>
-                Model Context Protocol
-                <ExternalLink className="h-3 w-3" />
-              </a>{" "}
-              server. Connect it to Claude, Cursor, VS Code or any MCP client, and your agent can find, inspect and compare
-              Payload plugins and templates while it works on your project, with the same up-to-date data as this site.
-            </p>
-            <ul className="flex flex-wrap gap-2 text-xs font-medium">
-              {["Free", "No sign-up or API key", "Read-only", "Plugins and templates"].map((t) => (
-                <li key={t} className="rounded-full border bg-secondary/50 px-2.5 py-1">
-                  {t}
-                </li>
-              ))}
-            </ul>
-            <CopySnippet label="Endpoint (Streamable HTTP)" value={url} />
-          </section>
-
-          <Section id="setup" title="Set it up">
-            <div className="space-y-6">
+        <div className="space-y-16 sm:space-y-24">
+          <Block split id="setup" title="Set it up">
+            <div className="space-y-9">
               <div className="space-y-2">
-                <h3 className="font-medium">Claude Code</h3>
+                <h3 className="text-lg font-semibold tracking-tight">Claude Code</h3>
                 <CopySnippet label="Run in your terminal" value={`claude mcp add --transport http payload-directory ${url}`} />
               </div>
               <div className="space-y-2">
-                <h3 className="font-medium">Claude Desktop and claude.ai</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
+                <h3 className="text-lg font-semibold tracking-tight">Claude Desktop and claude.ai</h3>
+                <p className="max-w-prose leading-relaxed text-muted-foreground">
                   Open <strong>Settings → Connectors → Add custom connector</strong>, name it{" "}
-                  <code className={code}>Payload Directory</code> and paste the endpoint URL above. No authentication is
+                  <code className={CODE}>Payload Directory</code> and paste the endpoint URL above. No authentication is
                   needed.
                 </p>
               </div>
               <div className="space-y-2">
-                <h3 className="font-medium">Cursor</h3>
+                <h3 className="text-lg font-semibold tracking-tight">Cursor</h3>
                 <CopySnippet
                   label="~/.cursor/mcp.json (or .cursor/mcp.json in your project)"
                   value={json({ mcpServers: { "payload-directory": { url } } })}
                 />
               </div>
               <div className="space-y-2">
-                <h3 className="font-medium">VS Code</h3>
+                <h3 className="text-lg font-semibold tracking-tight">VS Code</h3>
                 <CopySnippet label=".vscode/mcp.json" value={json({ servers: { "payload-directory": { type: "http", url } } })} />
               </div>
               <div className="space-y-2">
-                <h3 className="font-medium">Clients that only run local (stdio) servers</h3>
+                <h3 className="text-lg font-semibold tracking-tight">Clients that only run local (stdio) servers</h3>
                 <CopySnippet
                   label="Bridge through mcp-remote"
                   value={json({ mcpServers: { "payload-directory": { command: "npx", args: ["-y", "mcp-remote", url] } } })}
                 />
               </div>
             </div>
-          </Section>
+          </Block>
 
-          <Section id="tools" title="Tools">
-            <ul className="space-y-3">
+          <Block split id="tools" title="Tools">
+            <ul className="[&>li+li]:border-t [&>li]:border-foreground/20">
               {MCP_TOOLS.map(([name, text]) => (
-                <li key={name} className="text-sm leading-relaxed">
-                  <code className={code}>{name}</code>
-                  <span className="text-muted-foreground"> — {text}</span>
+                <li key={name} className="grid gap-x-6 gap-y-1 py-3.5 first:pt-0 sm:grid-cols-[10rem_minmax(0,1fr)]">
+                  <div><code className={CODE}>{name}</code></div>
+                  <p className="text-muted-foreground">{text}</p>
                 </li>
               ))}
             </ul>
-          </Section>
+          </Block>
 
-          <Section id="examples" title="Try asking">
-            <ul className="space-y-2">
+          <Block split id="examples" title="Try asking">
+            <ul>
               {EXAMPLES.map((q) => (
-                <li key={q} className="rounded-lg bg-secondary/50 px-4 py-2.5 text-sm">
+                <li key={q} className="border-t border-foreground/20 py-3 text-lg tracking-tight first:border-0 first:pt-0">
                   &ldquo;{q}&rdquo;
                 </li>
               ))}
             </ul>
-          </Section>
+          </Block>
 
-          <Section id="notes" title="Good to know">
-            <ul className="list-disc pl-5 space-y-2 text-sm text-muted-foreground leading-relaxed">
+          <Block split id="notes" title="Good to know">
+            <ul className="max-w-prose list-disc space-y-2 pl-5 leading-relaxed text-muted-foreground">
               <li>It only reads public directory data. It cannot change anything and never sees your code.</li>
               <li>
                 Descriptions, READMEs and AI summaries come from plugin and template authors, so the server tells agents to
@@ -147,9 +131,8 @@ export default function McpPage() {
               </li>
               <li>Please keep automated use reasonable; heavy traffic may be throttled.</li>
             </ul>
-          </Section>
+          </Block>
         </div>
-      </div>
-    </div>
+    </Page>
   );
 }

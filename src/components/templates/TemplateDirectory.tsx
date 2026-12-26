@@ -1,11 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
+import { HomeIntro, SEARCH_ICON, SEARCH_INPUT } from "@/components/HomeIntro";
+import { CHIP, WIDE } from "@/components/Page";
+import { templateCategoryHref } from "@/lib/taxonomy/links";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 import type { CategoryOption } from "@/lib/directory/filters";
 import { filterTemplates, resolveTemplateParams, sortTemplates, type TemplateSort } from "@/lib/templates/filters";
 import { stackLabel, type StackValue } from "@/lib/templates/stack";
@@ -25,9 +29,12 @@ const SORT_LABELS: Record<TemplateSort, string> = {
 export function TemplateDirectory({
   templates,
   categories,
+  banner,
 }: {
   templates: TemplateSummary[];
   categories: CategoryOption[];
+  /** The newest article, beside the search box. */
+  banner?: ReactNode;
 }) {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -82,7 +89,7 @@ export function TemplateDirectory({
     const current = value ? (all.find((o) => o.value === value)?.label ?? value) : placeholder;
     return (
       <Select value={value ?? ANY} onValueChange={(v) => setParam(key, v === ANY ? undefined : v)}>
-        <SelectTrigger className="w-full sm:w-[180px]" aria-label={placeholder}>
+        <SelectTrigger className="w-full border-foreground/25 sm:w-[180px]" aria-label={placeholder}>
           <SelectValue placeholder={placeholder}>{current}</SelectValue>
         </SelectTrigger>
         <SelectContent>
@@ -103,17 +110,17 @@ export function TemplateDirectory({
   };
 
   const submitLink = (
-    <Link href="/submit?type=templates" className="text-primary underline underline-offset-4">
+    <Link href="/submit?type=templates" className="text-foreground underline underline-offset-4">
       Submit a template
     </Link>
   );
 
   if (templates.length === 0) {
     return (
-      <div data-testid="template-directory" className="mx-auto w-full max-w-7xl px-4 pb-12 pt-4 sm:px-6">
-        <div className="rounded-xl border border-dashed px-6 py-16 text-center">
-          <h2 className="text-lg font-semibold">Templates are on their way</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+      <div data-testid="template-directory" className={cn(WIDE, "pt-10")}>
+        <div className="border-t-2 border-foreground py-10">
+          <h2 className="title-md">Templates are on their way</h2>
+          <p className="mt-2 max-w-md text-muted-foreground">
             Starter projects for Payload will be listed here. Built one? {submitLink} and it will show up once approved.
           </p>
         </div>
@@ -122,20 +129,38 @@ export function TemplateDirectory({
   }
 
   return (
-    <div data-testid="template-directory" className="mx-auto w-full max-w-7xl px-4 pb-12 pt-4 sm:px-6">
-      <div className="mb-6 flex flex-col gap-3">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-          <Input
-            type="search"
-            aria-label="Search templates"
-            placeholder="Search templates..."
-            className="pl-9"
-            defaultValue={params.q ?? ""}
-            onChange={(e) => onSearch(e.target.value)}
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+    <div data-testid="template-directory">
+      <HomeIntro
+        banner={banner}
+        title={<>Starter projects for Payload, from a blank setup to a complete online store. Built one? {submitLink}.</>}
+        search={
+          <div className="relative">
+            <Search className={SEARCH_ICON} aria-hidden="true" />
+            <Input
+              type="search"
+              aria-label="Search templates"
+              placeholder="Search templates"
+              className={SEARCH_INPUT}
+              defaultValue={params.q ?? ""}
+              onChange={(e) => onSearch(e.target.value)}
+            />
+          </div>
+        }
+      >
+        {visibleCategories.length > 0 && (
+          <nav aria-label="Template categories" className="mt-6 flex flex-wrap gap-2">
+            {visibleCategories.filter((c) => c.depth === 0).map((c) => (
+              <Link key={c.path} href={templateCategoryHref(c.path)} className={CHIP}>
+                {c.title} <span className="text-muted-foreground">{c.count}</span>
+              </Link>
+            ))}
+          </nav>
+        )}
+      </HomeIntro>
+      <div className={cn(WIDE, "mt-12 sm:mt-20")}>
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-t-2 border-foreground pt-4">
+        <h2 className="text-lg font-semibold tracking-tight">{results.length} {results.length === 1 ? "template" : "templates"}</h2>
+        <div className="grid w-full grid-cols-2 gap-2 lg:w-auto sm:flex sm:flex-wrap">
           {(visibleCategories.length > 0 || params.category) &&
             sel("category", params.category, "All categories", visibleCategories.map((c) => ({ value: c.path, label: `${c.title} (${c.count})` })), categoryLabel)}
           {(stacks.length > 0 || params.stack) &&
@@ -146,7 +171,7 @@ export function TemplateDirectory({
             { value: "community", label: "Community" },
           ], (v) => v)}
           <Select value={params.sort ?? "default"} onValueChange={(v) => setParam("sort", v === "default" ? undefined : v)}>
-            <SelectTrigger className="w-full sm:w-[180px]" aria-label="Sort templates">
+            <SelectTrigger className="w-full border-foreground/25 sm:w-[180px]" aria-label="Sort templates">
               <SelectValue>{SORT_LABELS[params.sort ?? "default"]}</SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -159,23 +184,21 @@ export function TemplateDirectory({
           </Select>
         </div>
       </div>
-      <p className="mb-4 text-sm text-muted-foreground">
-        Starter projects for Payload. Built one? {submitLink}.
-      </p>
       {results.length === 0 ? (
-        <p className="py-16 text-center text-muted-foreground">
+        <p className="py-10 text-muted-foreground">
           No templates match.{" "}
           <Link href="/?type=templates" className="underline underline-offset-4">
             Clear filters
           </Link>
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((t) => (
             <TemplateCard key={t.slug} template={t} />
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }

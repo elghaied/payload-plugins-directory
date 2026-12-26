@@ -8,9 +8,9 @@ import type { TemplateDetail } from "@/lib/templates/types";
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-2">
+    <div className="flex items-start justify-between gap-4 py-2.5">
       <dt className="shrink-0 text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 text-right">{children}</dd>
+      <dd className="min-w-0 text-right font-medium">{children}</dd>
     </div>
   );
 }
@@ -21,8 +21,8 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
  */
 export function TemplateSidePanel({ template, categoryHref }: { template: TemplateDetail; categoryHref: string | null }) {
   return (
-    <aside aria-label="Template details" className="rounded-xl border bg-card p-4 text-sm">
-      <dl className="divide-y">
+    <aside aria-label="Template details" className="text-[0.9375rem]">
+      <dl className="border-t-2 border-foreground [&>div+div]:border-t [&>div]:border-foreground/20">
         {template.category && (
           <Row label="Category">
             {categoryHref ? (
@@ -61,14 +61,14 @@ export function TemplateSidePanel({ template, categoryHref }: { template: Templa
         </Row>
       </dl>
       {template.tagList.length > 0 && (
-        <div className="border-t pt-3">
+        <div className="border-t border-foreground/20 pt-3">
           <p className="mb-2 text-muted-foreground">Tags</p>
           <div className="flex flex-wrap gap-1.5">
             {template.tagList.map((tag) => (
               <Link
                 key={tag.slug}
                 href={`/?type=templates&q=${encodeURIComponent(tag.slug)}`}
-                className="rounded-full border px-2.5 py-0.5 text-xs hover:ring-1 hover:ring-primary/30"
+                className="rounded-full border border-foreground/25 px-2.5 py-0.5 text-sm hover:border-foreground"
               >
                 {tag.title}
               </Link>
@@ -80,7 +80,7 @@ export function TemplateSidePanel({ template, categoryHref }: { template: Templa
         href={template.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-md border px-3 py-2 font-medium hover:bg-accent"
+        className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-foreground/25 px-3 py-2.5 font-medium hover:border-foreground"
       >
         View on GitHub
         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

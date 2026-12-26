@@ -17,10 +17,10 @@ import { safeAvatarUrl, signInHref } from "@/lib/auth/avatar"
 export type SessionInfo = { login: string; avatarUrl: string | null } | null
 
 const TRIGGER =
-  "flex items-center justify-center h-8 w-8 shrink-0 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent/50 ring-1 ring-border overflow-hidden transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  "flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full ring-1 ring-foreground/25 transition-shadow hover:ring-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 
 const SIGNED_OUT_TRIGGER =
-  "flex items-center justify-center gap-1.5 h-8 w-8 md:w-auto md:px-3 shrink-0 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent/50 ring-1 ring-border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  "flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-auto md:px-3"
 
 const PLACEHOLDER = <div className="h-8 w-8 shrink-0" aria-hidden />
 
@@ -84,7 +84,7 @@ export function AccountMenuView({
             <User className="h-4 w-4" />
           ) : (
             <>
-              <LogIn className="h-4 w-4" />
+              <LogIn className="h-[1.125rem] w-[1.125rem] md:hidden" />
               <span className="hidden md:inline text-sm font-medium">Sign in</span>
             </>
           )}

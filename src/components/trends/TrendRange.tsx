@@ -33,7 +33,7 @@ export function TrendRangePanel({ panels }: { panels: Record<TrendRangeKey, Reac
 export function TrendRangePicker({ className }: { className?: string }) {
   const { range, setRange } = useContext(RangeContext)
   return (
-    <div role="group" aria-label="Time range" className={cn('inline-flex rounded-md border bg-background p-0.5 text-xs', className)}>
+    <div role="group" aria-label="Time range" className={cn('inline-flex rounded-md border border-foreground/25 p-0.5 text-sm', className)}>
       {TREND_RANGES.map((r) => (
         <button
           key={r.key}
@@ -43,8 +43,8 @@ export function TrendRangePicker({ className }: { className?: string }) {
           aria-pressed={range === r.key}
           onClick={() => setRange(r.key)}
           className={cn(
-            'rounded px-2 py-1 font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
-            range === r.key ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:text-foreground',
+            'cursor-pointer rounded px-2.5 py-1 font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+            range === r.key ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground',
           )}
         >
           {r.label}
