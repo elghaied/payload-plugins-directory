@@ -18,7 +18,7 @@ export async function guarded(req: PayloadRequest, what: string, fn: () => Promi
 }
 
 /**
- * plugin-search remembers `collection:id` in `req.context.syncedDocsSet` and skips a document already in the set. Payload 4
+ * plugin-search remembers `search:collection:id` in `req.context.syncedDocsSet` and skips a document already in the set. Payload 4
  * uses the caller's own context object, so a context (or `req`) reused across writes would freeze the index after the first
  * change. Forgetting the key before plugin-search's hook runs makes every write sync; the set only existed to stop
  * nested-docs style recursion, which this app does not use.
@@ -26,7 +26,7 @@ export async function guarded(req: PayloadRequest, what: string, fn: () => Promi
 export const forgetSyncedDoc =
   (collection: SearchableCollection): CollectionAfterChangeHook =>
   ({ doc, req }) => {
-    ;(req.context as { syncedDocsSet?: Set<string> } | undefined)?.syncedDocsSet?.delete(`${collection}:${String(doc.id)}`)
+    ;(req.context as { syncedDocsSet?: Set<string> } | undefined)?.syncedDocsSet?.delete(`search:${collection}:${String(doc.id)}`)
     return doc
   }
 

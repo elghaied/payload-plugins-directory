@@ -39,7 +39,8 @@ export async function seedTaxonomy(payload: Payload, opts: { req?: PayloadReques
   }
 
   for (const t of STARTER_TAGS) {
-    const found = await payload.find({ collection: 'tags', ...base(), limit: 1, where: { slug: { equals: t.slug } } })
+    // No joins: the hierarchy's `_h_contents` join reads tables that later migrations create (this runs as a migration).
+    const found = await payload.find({ collection: 'tags', ...base(), joins: false, limit: 1, where: { slug: { equals: t.slug } } })
     if (found.docs[0]) continue
     await payload.create({ collection: 'tags', ...base(), data: { title: t.title, slug: t.slug, aliases: t.aliases, createdBy: 'alias' } })
     result.tagsCreated.push(t.slug)

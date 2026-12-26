@@ -98,7 +98,7 @@ Setup for Claude Desktop / claude.ai, Cursor, VS Code and stdio-only clients is 
 
 | Technology | Version | Purpose |
 |------------|---------|---------|
-| [Payload CMS](https://payloadcms.com) | 4.0.0-beta.3 (exact pin) | Data model, admin, REST API, jobs queue, MCP plugin, search plugin |
+| [Payload CMS](https://payloadcms.com) | 4.0.0-beta.15 (exact pin) | Data model, admin, REST API, jobs queue, MCP plugin, search plugin |
 | [Next.js](https://nextjs.org) | 16 | App Router site, standalone build |
 | [React](https://react.dev) | 19 | UI |
 | [PostgreSQL](https://www.postgresql.org) | 18 | Database (`@payloadcms/db-postgres`) |

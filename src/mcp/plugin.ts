@@ -8,7 +8,7 @@ import { comparePluginsTool, getPluginTool, getTemplateTool, listCategoriesTool,
 /** Every non-`payload-*` collection. Tests fail if a collection is added without being listed here. */
 export const APP_COLLECTIONS = ['users', 'maintainers', 'repositories', 'plugins', 'templates', 'categories', 'template-categories', 'tags', 'submissions', 'media', 'search'] as const
 
-// All built-ins in plugin-mcp 4.0.0-beta.3 (src: dist/mcp/builtinTools.js). Several write
+// All built-ins in plugin-mcp 4.0.0-beta.15 (src: dist/mcp/builtinTools.js). Several write
 // (create, update, delete, duplicate, restoreVersion; update/restoreGlobalVersion on globals).
 const COLLECTION_BUILTINS = ['count', 'countVersions', 'create', 'delete', 'duplicate', 'find', 'findDistinct', 'findVersionByID', 'findVersions', 'getCollectionSchema', 'getUploadInstructions', 'restoreVersion', 'update'] as const
 const GLOBAL_BUILTINS = ['countGlobalVersions', 'find', 'findGlobalVersionByID', 'findGlobalVersions', 'getGlobalSchema', 'restoreGlobalVersion', 'update'] as const
@@ -32,6 +32,8 @@ export const directoryMcpPlugin = (): Plugin[] => [
     tools: PUBLIC_MCP_TOOLS,
     // Braces: every caller is anonymous and sees only the five tools above (also hides payload-* collections).
     overrideGetAuthorizedMCP: publicReadOnlyMCP,
+    // On by default since beta.8: it answers anonymous calls with 401 and opens public sign-in endpoints under /api/mcp/oauth.
+    oauth: false,
     mcp: {
       maxRequestBodySize: MCP_MAX_BODY_BYTES,
       serverOptions: {
