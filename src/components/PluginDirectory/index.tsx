@@ -290,7 +290,7 @@ export const PluginDirectory: React.FC<PluginDirectoryProps> = ({ plugins, metad
     <>
       <HomeIntro
         banner={banner}
-        title="Everything the community and the Payload team have built for Payload CMS. Find a plugin, check how healthy it is, and install it."
+        title={`${metadata.totalCount} Payload CMS plugins from the community and the Payload team. Find one, check how healthy it is, and install it.`}
         search={
           <form role="search" className="relative" onSubmit={(e) => { e.preventDefault(); resultsRef.current?.scrollIntoView(); }}>
             <label htmlFor="plugin-search" className="sr-only">Search plugins</label>

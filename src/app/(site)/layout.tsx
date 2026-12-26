@@ -18,7 +18,7 @@ const geistMono = localFont({
 });
 
 const siteMetadata: Metadata = {
-  title: "Payload Directory — Discover Community & Official Plugins",
+  title: "Payload CMS Plugins & Templates — Payload Directory",
   description:
     "Browse and discover 500+ Payload CMS plugins. Filter by version (v1 to v4), sort by stars, forks, or recent updates. Find official and community plugins for your Payload project.",
   // No canonical here: every page inherits it, so each page names its own.

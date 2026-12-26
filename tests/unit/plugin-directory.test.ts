@@ -42,6 +42,10 @@ describe('PluginDirectory', () => {
     expect(html).toContain('Show 6 more')
     expect(html).toContain('24 of 30 shown')
   })
+  it('names what the page lists, and how many, in the main heading', () => {
+    const html = renderToStaticMarkup(createElement(PluginDirectory, { plugins: [plugin(1)], metadata: { lastUpdated: '', totalCount: 550 }, categories: [], tags: [] }))
+    expect(html).toMatch(/<h1[^>]*>550 Payload CMS plugins /)
+  })
   it('reads the opened length from the URL and ignores nonsense', () => {
     expect(rows(render('show=48'))).toBe(30)
     expect(render('show=48')).not.toContain('more</button>')
