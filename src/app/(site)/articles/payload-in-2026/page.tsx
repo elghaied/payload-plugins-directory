@@ -20,6 +20,7 @@ import { categoryHref } from "@/lib/taxonomy/links";
 import { getTemplateSummaries } from "@/lib/templates/queries";
 import { additionsByYear, pluginCreatedOn } from "@/lib/trends/additions";
 import { formatDay, utcToday } from "@/lib/trends/days";
+import { ChartMotion } from "./ChartMotion";
 import styles from "./recap.module.css";
 
 const TITLE = "Payload in 2026 — Payload Directory";
@@ -82,15 +83,16 @@ function Columns({ items, unit }: { items: { label: string; value: number; stron
   const most = Math.max(...items.map((i) => i.value), 1);
   const dense = items.length > 8;
   return (
-    <ol className={`flex h-72 items-end sm:h-96 ${dense ? "gap-1 sm:gap-2" : "gap-2 sm:gap-4"}`}>
+    <ol data-chart="" className={`flex h-72 items-end sm:h-96 ${dense ? "gap-1 sm:gap-2" : "gap-2 sm:gap-4"}`}>
       {items.map(({ label, value, strong }) => (
         <li key={label} className="flex h-full min-w-0 flex-1 flex-col justify-end text-center tabular-nums">
-          <span className={!strong ? "text-sm text-muted-foreground sm:text-base" : dense ? "text-sm font-semibold sm:text-xl" : "text-2xl font-semibold sm:text-4xl"}>
+          <span data-count className={!strong ? "text-sm text-muted-foreground sm:text-base" : dense ? "text-sm font-semibold sm:text-xl" : "text-2xl font-semibold sm:text-4xl"}>
             {value}<span className="sr-only"> {unit}</span>
           </span>
           <span
             aria-hidden
-            className={`mt-2 block rounded-t ${strong ? "bg-[var(--brand-amber)]" : "bg-foreground/20"}`}
+            data-grow
+            className={`${styles.column} mt-2 block rounded-t ${strong ? "bg-[var(--brand-amber)]" : "bg-foreground/20"}`}
             style={{ height: `${(value / most) * 78}%` }}
           />
           <span className="border-t pt-2 text-xs text-muted-foreground sm:text-sm">{label}</span>
@@ -106,9 +108,9 @@ function Dots({ total, on }: { total: number; on: number }) {
   const path = (from: number, to: number) =>
     Array.from({ length: Math.max(to - from, 0) }, (_, i) => `M${((from + i) % perRow) + 0.5} ${Math.floor((from + i) / perRow) + 0.5}h0`).join("");
   return (
-    <svg aria-hidden viewBox={`0 0 ${perRow} ${Math.ceil(total / perRow)}`} className="w-full" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth={0.66}>
+    <svg aria-hidden data-chart="" viewBox={`0 0 ${perRow} ${Math.ceil(total / perRow)}`} className="w-full" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth={0.66}>
       <path d={path(on, total)} strokeOpacity={0.22} />
-      <path d={path(0, on)} />
+      <path d={path(0, on)} className={styles.sweep} />
     </svg>
   );
 }
@@ -155,6 +157,7 @@ export default async function Recap2026Page() {
 
   return (
     <div className={styles.page}>
+      <ChartMotion />
       <header className="overflow-hidden pt-10 sm:pt-16">
         <div className={WIDE}>
           <h1 className={styles.title}>Payload in 2026</h1>
@@ -195,11 +198,11 @@ export default async function Recap2026Page() {
               <Link href="/stats" className="underline underline-offset-4 hover:text-foreground">See all stats</Link>
             </figcaption>
           </figure>
-          <dl className="grid content-between gap-6">
+          <dl data-chart="" className="grid content-between gap-6">
             {numbers.map((n) => (
               <div key={n.label} className="grid grid-cols-[6.5rem_1fr] items-baseline gap-x-4 sm:grid-cols-[8.5rem_1fr]">
                 <dt className="col-start-2 row-start-1 font-medium">{n.label}</dt>
-                <dd className="col-start-1 row-start-1 text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">{n.value}</dd>
+                <dd data-count className="col-start-1 row-start-1 text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">{n.value}</dd>
                 <dd className="col-start-2 text-sm text-muted-foreground">{n.detail}</dd>
               </div>
             ))}
@@ -217,7 +220,9 @@ export default async function Recap2026Page() {
           <div>
             <h3 className="mb-4 text-lg font-semibold">Payload downloads per week</h3>
             {/* "stars" is the amber tone, the colour of this page. */}
-            <TrendChart tall title="npm downloads of the payload package" metric="Weekly downloads" tone="stars" series={PAYLOAD_DOWNLOADS} />
+            <div data-chart="" className={styles.line}>
+              <TrendChart tall title="npm downloads of the payload package" metric="Weekly downloads" tone="stars" series={PAYLOAD_DOWNLOADS} />
+            </div>
           </div>
         </div>
       </Section>
@@ -397,14 +402,14 @@ export default async function Recap2026Page() {
 
       {topCategories.length > 0 && (
         <Section id="categories" title="What the new plugins do" intro="The categories that grew the most this year.">
-          <ol className="grid gap-x-20 gap-y-6 lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-4">
+          <ol data-chart="" className="grid gap-x-20 gap-y-6 lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-4">
             {topCategories.map((c) => (
               <li key={c.path}>
                 <span className="flex items-baseline justify-between gap-4">
                   <Link href={categoryHref(c.path)} className="min-w-0 font-semibold underline-offset-4 hover:underline">{c.title}</Link>
-                  <span className="text-xl font-semibold tabular-nums">{c.added}<span className="sr-only"> new plugins</span></span>
+                  <span data-count className="text-xl font-semibold tabular-nums">{c.added}<span className="sr-only"> new plugins</span></span>
                 </span>
-                <span aria-hidden className="mt-2 block h-3 rounded-r bg-[var(--brand-amber)]" style={{ width: `${(c.added / topCategories[0].added) * 100}%` }} />
+                <span aria-hidden data-grow className={`${styles.bar} mt-2 block h-3 rounded-r bg-[var(--brand-amber)]`} style={{ width: `${(c.added / topCategories[0].added) * 100}%` }} />
               </li>
             ))}
           </ol>
@@ -422,7 +427,7 @@ export default async function Recap2026Page() {
 
       {climbers.length > 0 && (
         <Section id="climbers" title="Most stars gained" intro="Community plugin repositories, January to December.">
-          <ol className="space-y-5">
+          <ol data-chart="" className="space-y-5">
             {climbers.map(({ slug, repository, gained, plugin }) => (
               <li key={slug} className="grid grid-cols-[2.5rem_1fr] items-center gap-x-4 sm:grid-cols-[3rem_14rem_1fr]">
                 {/* eslint-disable-next-line @next/next/no-img-element -- remote GitHub avatars, same as the rest of the site */}
@@ -432,8 +437,8 @@ export default async function Recap2026Page() {
                   <span className="block truncate text-sm text-muted-foreground">by {plugin.owner}</span>
                 </span>
                 <span className="col-start-2 mt-2 flex items-center gap-3 sm:col-start-3 sm:mt-0">
-                  <span aria-hidden className="h-6 rounded-r bg-[var(--brand-amber)] sm:h-8" style={{ width: `${(gained / climbers[0].gained) * 80}%` }} />
-                  <span className="shrink-0 font-semibold tabular-nums">+{gained}<span className="sr-only"> stars</span></span>
+                  <span aria-hidden data-grow className={`${styles.bar} h-6 rounded-r bg-[var(--brand-amber)] sm:h-8`} style={{ width: `${(gained / climbers[0].gained) * 80}%` }} />
+                  <span data-count className="shrink-0 font-semibold tabular-nums">+{gained}<span className="sr-only"> stars</span></span>
                 </span>
               </li>
             ))}

@@ -22,3 +22,19 @@
 
 /* The Payload 4 band keeps the brand amber in both themes. */
 .amber { background: #ffb224; color: #1c1b19; }
+
+/* Charts rise once when the reader reaches them (ChartMotion.tsx). While one waits, its animation is held at the start. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-chart]:not([data-chart=""]) .column { animation: rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  [data-chart]:not([data-chart=""]) .bar { animation: extend 1.1s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  [data-chart]:not([data-chart=""]) .sweep, .line:not([data-chart=""]) svg { animation: sweep 1.8s cubic-bezier(0.35, 0.2, 0.3, 1) backwards; }
+  .line:not([data-chart=""]) svg + span { animation: arrive 1.8s backwards; }
+  .page [data-chart="wait"] :is(.column, .bar, .sweep), .page .line[data-chart="wait"] :is(svg, svg + span) { animation-play-state: paused; }
+}
+@keyframes rise { from { height: 0; } }
+@keyframes extend { from { width: 0; } }
+@keyframes sweep {
+  from { clip-path: inset(-10% 105% -10% -5%); }
+  to { clip-path: inset(-10% -5% -10% -5%); }
+}
+@keyframes arrive { 0%, 90% { opacity: 0; } }
